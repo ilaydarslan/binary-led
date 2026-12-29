@@ -1,0 +1,151 @@
+# Elle yazılmış sınama satırları: yazı <TAB> beklenen sayı ("?": sayı yok ya da 0-99 dışında).
+# Bu yazılar eğitim verisinden özellikle çıkarılır (veri.py, "yasak"); model bunları hiç görmez.
+# --- yazım biçimleri ve yanlışları
+ON İKİ LÜTFEN	12
+on ki	12
+o iki	12
+onn iki	12
+on ıki	12
+on ikı	12
+on iki!!	12
+oniki lütfen	12
+on üc	13
+onuc	13
+on uç	13
+on dort	14
+ondört	14
+on dötr	14
+on bes	15
+onbes	15
+on beşş	15
+on bej	15
+onbir	11
+on biir	11
+onbi	11
+bi	1
+bır	1
+ik	2
+ikı	2
+iiki	2
+uc	3
+üçç	3
+dort	4
+dörrt	4
+döort	4
+besh	5
+bes	5
+beeş	5
+alti	6
+altii	6
+yeddi	7
+yedii	7
+yidi	7
+sekız	8
+seki	8
+skiz	8
+dokız	9
+dkuz	9
+doquz	9
+sifir	0
+sıfr	0
+zıfır	0
+onn	10
+onaltı	16
+on altii	16
+on yedı	17
+on sekis	18
+ondokuz	19
+yırmi	20
+yirmi bes	25
+yirmibeş	25
+otuzz iki	32
+otuziki	32
+kırkbir	41
+kirk iki	42
+kırk ikii	42
+elli uç	53
+eli üç	53
+altmis dört	64
+atmış dört	64
+yetmis yedi	77
+yetmiş yeddi	77
+seksen sekız	88
+doksandokuz	99
+doksan dokuzz	99
+# --- komutlar
+on ikiyi yakar mısın	12
+bana on beşi göster	15
+on üçü ikilik yaz	13
+12'yi göster	12
+12yi yak	12
+5i yak	5
+7 rakamını göster	7
+dokuzun ikiliği ne	9
+ışıklar on bir olsun	11
+ışıkları altı yap	6
+sekiz yapar mısın	8
+on dört istiyorum	14
+ikilik tabanda on üç	13
+onu göster	10
+üçü göster	3
+bana bir tane sekiz yak	8
+sayı olarak on iki	12
+şimdi de on bir	11
+bu sefer dört olsun	4
+hocam on beş	15
+hocam on iki diyor	12
+ben on iki dedim	12
+on iki diyorum	12
+on iki dedim ya	12
+acaba on üç kaç	13
+on iki nasıl görünüyor	12
+ekrana yedi yaz	7
+# --- küçük hikâyeler ("yedi" fiil de olabilir, "bir gün"deki "bir" sayı değildir)
+Ali üç elma yedi	3
+ali yedi elma yedi	7
+ayşe yedi tane elma yedi	7
+bir gün ali beş elma yedi	5
+bir gün ali bir elma yedi	1
+masanın altında altı kedi var	6
+masanın altında üç kedi vardı	3
+ormanda on iki ağaç gördüm	12
+denizde dört balık var	4
+on iki ay var	12
+haftada yedi gün var	7
+bir haftada yedi gün var	7
+bir elde beş parmak var	5
+günde üç öğün yemek yerim	3
+kedinin dört ayağı var	4
+örümceğin sekiz bacağı var	8
+sınıfta on beş öğrenci var	15
+takımda on bir oyuncu var	11
+saat dokuzda gel	9
+saat on ikide buluşalım	12
+kardeşim on yaşında	10
+annem kırk iki yaşında	42
+yirmi dört saat	24
+otuz gün	30
+altmış dakika	60
+elli iki hafta	52
+doksan dakika maç	90
+# --- sayı olmayanlar ve 0-99 dışı
+merhaba hocam	?
+nasıl gidiyor	?
+bugün ders var mı	?
+ışıkları söndür	?
+yüz	?
+yüz on iki	?
+iki yüz elli	?
+bin	?
+1000	?
+150	?
+eksi üç	?
+iki buçuk	?
+asdfgh	?
+ali elma yedi	?
+çok güzel oldu	?
+günaydın arkadaşlar	?
+kaç	?
+ankara	?
+yapay zeka	?
+test	?

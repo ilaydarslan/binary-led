@@ -1,0 +1,8 @@
+# Yeniden üretilebilen ya da derleme çıktısı olan dosyalar
+build/
+__pycache__/
+veri/egitim.txt
+veri/sinama.txt
+veri/ses/
+# Kişilere ait ses kayıtları
+kayitlar/
