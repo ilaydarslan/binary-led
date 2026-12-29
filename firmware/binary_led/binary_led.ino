@@ -3,10 +3,13 @@
 //   girdi (mikrofon / seri port) -> "on iki" -> dil modeli -> "1100" -> göstergeler (LED'ler, seri port)
 //
 // Çeviriyi if/else ya da tablo değil, sıfırdan eğitilen küçük bir Türkçe dil modeli yapar.
+// Modelin ağır çarpımlarını çipin iki farklı işlemcisi aynı anda, paylaşarak yapar: Arm ve RISC-V.
 // Kod Claude (yapay zekâ) ile yazıldı.
 #include "ayarlar.h"
 #include "src/dil_modeli.h"
 #include "src/gostergeler.h"
+#include "src/matris.h"
+#include "src/riscv_cekirdek.h"
 #include "src/seri_girdi.h"
 #if MIKROFON
 #include "src/i2s_mikrofon.h"
@@ -15,6 +18,7 @@
 #endif
 
 static DilModeli model;
+static RiscvCekirdek riscv;
 
 static SeriGirdi seriGirdi;
 #if MIKROFON
@@ -38,6 +42,26 @@ static void cevapla(const char *yazi) {
   model.cevapla(yazi, ikilik);
   const Sonuc sonuc{yazi, ikilik, millis() - basla};
   for (IGosterge *o : gostergeler) o->goster(sonuc);
+}
+
+// Aynı cümleyi verilen yardımcıyla (nullptr: yalnız Arm) çevirir, süresini yazar.
+static void sureOlc(const char *ad, IYardimci *yardimci) {
+  char ikilik[EN_UZUN_CEVAP + 1];
+  yardimciAta(yardimci);
+  const uint32_t basla = micros();
+  model.cevapla("lambaları on iki yap", ikilik);
+  Serial.printf("  %s: %s  [%lu ms]\n", ad, ikilik, (unsigned long)((micros() - basla + 500) / 1000));
+}
+
+// Çekirdeklerin türünü ve işi paylaşmanın ne kazandırdığını gösterir.
+static void cekirdekler() {
+  riscv.tanit();
+  Serial.println("\"lambaları on iki yap\" cümlesini çevirme süresi:");
+  sureOlc("yalnız Arm  ", nullptr);
+  if (!riscv.acik()) return;
+  riscv.payiSifirla();
+  sureOlc("Arm + RISC-V", &riscv);
+  Serial.printf("  çarpımların %%%d kadarını RISC-V yaptı\n", riscv.payi());
 }
 
 static uint32_t rastgele() { return rp2040.hwrand32(); }
@@ -104,9 +128,11 @@ static void komut(const char *k) {
     model.uret(cumle, 0.8f, rastgele);
     Serial.printf("model yazdı: %s\n", cumle);
   } else if (!strcmp(k, "/bilgi")) {
-    Serial.printf("binary_led  kart:%s  mikrofon:%s  LED pinleri:%s  işlemci:%lu MHz  boş bellek:%d KB\n", kartTuru(),
-                  mikrofonDurumu, ledler.pinler(), (unsigned long)(rp2040.f_cpu() / 1000000),
-                  rp2040.getFreeHeap() / 1024);
+    Serial.printf("binary_led  kart:%s  çekirdekler:%s  mikrofon:%s  LED pinleri:%s  işlemci:%lu MHz  boş bellek:%d KB\n",
+                  kartTuru(), riscv.acik() ? "Arm + RISC-V" : "Arm", mikrofonDurumu, ledler.pinler(),
+                  (unsigned long)(rp2040.f_cpu() / 1000000), rp2040.getFreeHeap() / 1024);
+  } else if (!strcmp(k, "/cekirdek")) {
+    cekirdekler();
 #if MIKROFON
   } else if (!strcmp(k, "/ses")) {
     sesDuzeyi();
@@ -116,12 +142,14 @@ static void komut(const char *k) {
     dinlet(atol(k + 8));
 #endif
   } else {
-    Serial.println("komutlar: /led (LED denemesi)  /uret (model cümle yazsın)  /ses (mikrofon denemesi)  /bilgi");
+    Serial.println("komutlar: /led (LED denemesi)  /uret (model cümle yazsın)  /cekirdek (Arm ve RISC-V)  "
+                   "/ses (mikrofon denemesi)  /bilgi");
   }
 }
 
 void setup() {
   Serial.begin(115200);
+  if (RISCV_YARDIM && riscv.ac()) yardimciAta(&riscv);
   kartIsigi.basla();
   ledler.basla();
 #if MIKROFON

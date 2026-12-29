@@ -81,9 +81,33 @@ LED'den geçen akımı sınırlar. Direnç olmazsa LED ya da kartın pini bozula
 **Mikrofonda neden üç sinyal kablosu var?**
 SCK saat vuruşudur, WS "şimdi sol kanal" der, SD sesin kendisidir. Bu yönteme I2S denir.
 
-**RP2350'nin Arm ve RISC-V çekirdeklerini birlikte kullandınız mı?**
-Hayır, program şu an yalnızca Arm çekirdeğinde çalışıyor. Çipte iki çekirdek yuvası var ve her biri ayrı ayrı Arm ya da
-RISC-V seçilebiliyor (ARCHSEL yazmacı). Birlikte kullanmak için RISC-V tarafına ayrı bir program derlemek gerekir.
+## Arm ve RISC-V
+
+**İki işlemciyi aynı anda kullandınız mı?**
+Evet. Arm ana programı çalıştırıyor, RISC-V modelin çarpımlarını onunla paylaşıyor. `konus.py` içinde `/cekirdek`
+yazınca kart ikisinin de kimliğini ve hız farkını gösteriyor.
+
+**"Hack" tam olarak ne?**
+Çipte iki çekirdek yuvası var, normalde ikisinde de aynı tür çalışıyor. Program çalışırken ikinci yuvayı kapatıyoruz,
+çipin ARCHSEL yazmacına "RISC-V" yazıyoruz ve yuvayı yeniden açıyoruz. Sonra ona ayrı derlenmiş RISC-V programını
+veriyoruz. (`riscv_cekirdek.cpp`)
+
+**Neden iki ayrı program gerekti?**
+Arm ile RISC-V'nin makine dili farklı, birinin programı öbüründe çalışmaz. Aynı C kodunu (`carpim_isi.h`) iki derleyiciyle
+ayrı ayrı çevirdik.
+
+**İşi nasıl paylaşıyorlar?**
+Modelin hesabı binlerce küçük çarpım. İki çekirdek ortak bir sayaçtan "sıradaki" çarpımı alıyor. Sayaç bölünemez biçimde
+artıyor, yani ikisi aynı anda istese bile aynı çarpım iki kez verilmiyor.
+
+**Ne kazandırdı?**
+"on iki" 122 ms yerine 79 ms'de çevriliyor, cevap aynı. Çarpımların yaklaşık %45'ini RISC-V yapıyor.
+
+**RISC-V takılırsa ne olur?**
+Arm 20 ms bekler, cevap gelmezse işi baştan kendisi yapar ve tek başına sürdürür.
+
+**Kart bozulur mu?**
+Hayır. Ayar kalıcı değil, kart yeniden başlayınca siliniyor.
 
 ## Tasarım
 
@@ -92,6 +116,7 @@ RISC-V seçilebiliyor (ARCHSEL yazmacı). Birlikte kullanmak için RISC-V taraf�
 | Desen | Nerede | Ne sağlıyor |
 |---|---|---|
 | Strategy | `IGirdi`: `SeriGirdi`, `MikrofonGirdi` | Yazı klavyeden de mikrofondan da gelebilir, ana program değişmez |
+| Strategy | `IYardimci`: `RiscvCekirdek` | Çarpımlar tek çekirdekle de iki çekirdekle de yapılabilir |
 | Observer | `IGosterge`: `LedGosterge`, `KartIsigi`, `SeriGosterge` | Sonuç bütün göstergelere aynı anda bildirilir |
 | Adapter | `ISesKaynagi`: `I2sMikrofon`, `SeriSes` | Mikrofon kütüphanesi bizim arayüzümüze uydurulur; testte yerine başka kaynak konur |
 | Facade | `DilModeli::cevapla`, `SesModeli::dinle` | Koca model tek bir fonksiyonla kullanılır |

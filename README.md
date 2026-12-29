@@ -1,7 +1,8 @@
 # Söylenen sayıyı ikilik olarak yakan küçük dil modeli
 
 Mikrofona "on iki" denince Raspberry Pi Pico 2'ye bağlı LED'lerde **1100** yanar. Yazıdan ikiliğe çeviriyi, sıfırdan
-eğitilmiş 250 KB'lık bir Türkçe dil modeli yapar. Her şey kartın içinde çalışır, internet gerekmez.
+eğitilmiş 250 KB'lık bir Türkçe dil modeli yapar. Hesabı, çipin iki farklı işlemcisi (Arm ve RISC-V) aynı anda, paylaşarak
+yapar. Her şey kartın içinde çalışır, internet gerekmez.
 
 ```
 mikrofon ──► ses modeli ──► "oniki" ──► dil modeli ──► "1100" ──► LED'ler
@@ -20,6 +21,7 @@ klavye (USB) ─────────────► "on iki" ──►
 | Dil modeli ve ses modeli | eğitildi, bilgisayarda sınandı |
 | Kart programı, yazıyla | gerçek Pico 2'de denendi |
 | Kart programı, sesle | gerçek Pico 2'de denendi, ama ses mikrofondan değil USB'den yollandı |
+| Arm ve RISC-V çekirdeklerini aynı anda kullanma | gerçek Pico 2'de denendi |
 | LED'ler | **takılıp denenmedi**; pinlerin doğru değere geçtiği karttan okundu |
 | INMP441 mikrofon | **takılıp denenmedi**; kartın mikrofon hattını doğru hızda okuduğu ölçüldü |
 | İnsan sesi | **denenmedi**; ses modeli yalnızca bilgisayar sesleriyle eğitildi |
@@ -76,15 +78,31 @@ doğruluğu sayısal türevle sınandı.
 **Kart kodu** (`firmware/binary_led`): iki modelin ağırlıkları int8'e çevrilip C dizisi olarak programa gömülür. Aynı C++
 kodu bilgisayarda da derlenir ve Python ile aynı cevabı verdiği testlerle denetlenir.
 
-**Karttaki yük** (mikrofonlu sürüm, Pico 2, Arm çekirdeği, 150 MHz):
+**Karttaki yük** (mikrofonlu sürüm, Pico 2, 150 MHz): programın flash'taki yeri 297 KB (4 MB'ın %7'si), RAM 433 KB
+(512 KB'ın %83'ü; 250 KB'ı hız için RAM'e alınan dil modeli). 10 ms'lik ses parçasını işlemek 2,7 ms sürer.
 
-| Ölçü | Değer |
-|---|---|
-| Programın flash'taki yeri | 293 KB (4 MB'ın %7'si) |
-| RAM | 430 KB (520 KB'ın %81'i); 250 KB'ı hız için RAM'e alınan dil modeli |
-| 10 ms'lik ses parçasını işleme | 2,7 ms |
-| Ses modelinin harfleri yazması | yaklaşık 450 ms |
-| Dil modelinin cevabı | "on iki" için 130 ms, en uzun cümlede 400 ms |
+## Arm ve RISC-V aynı anda
+
+Pico 2'nin çipinde (RP2350) iki çekirdek yuvası vardır. Her yuvada hem bir Arm Cortex-M33 hem bir RISC-V Hazard3 hazır
+bekler, ama normal programlar iki yuvada da aynı türü kullanır. Bu proje ikisini birlikte çalıştırır:
+
+1. Kart Arm olarak açılır, ana program 0. çekirdekte başlar.
+2. Program 1. çekirdeği durdurur, çipin `ARCHSEL` yazmacına "1. yuva RISC-V olsun" yazar ve çekirdeği yeniden başlatır
+   (`src/riscv_cekirdek.cpp`).
+3. İki işlemcinin makine dili farklıdır. RISC-V için ayrı bir program derlenir (`firmware/riscv/yardimci.c`, 296 bayt) ve
+   ana programın içinde bir dizi olarak taşınır.
+4. Modellerin ağır hesabı binlerce küçük çarpımdır. İki çekirdek ortak bir sayaçtan sıradaki çarpımı alır, boşta kalan
+   beklemez (`src/carpim_isi.h`). Dil modelinde çarpımların yaklaşık %45'ini RISC-V yapar.
+5. RISC-V cevap vermezse Arm işi baştan yapar ve tek başına sürdürür. Bu durum RISC-V bilerek durdurularak denendi.
+
+| Gerçek kartta ölçülen süre | Yalnız Arm | Arm + RISC-V |
+|---|---|---|
+| "on iki" yazısını çevirme | 122 ms | 79 ms |
+| "lambaları on iki yap" cümlesini çevirme | 276 ms | 182 ms |
+| Söylenen bir sayının harflerini yazma (ses modeli, ortalama) | 254 ms | 159 ms |
+
+Cevaplar değişmez: çarpımların sonucu tam sayıdır, hangi çekirdeğin yaptığı fark etmez. Ayar kalıcı değildir, kart
+yeniden başlayınca iki yuva da Arm olur. Kart, `/cekirdek` komutuyla iki işlemcinin kimliğini ve hız farkını gösterir.
 
 ## Klasörler
 
@@ -92,7 +110,8 @@ kodu bilgisayarda da derlenir ve Python ile aynı cevabı verdiği testlerle den
 |---|---|
 | `egitim/` | veri üretimi, iki modelin eğitimi, int8'e çevirme |
 | `modeller/` | eğitilmiş ağırlıklar |
-| `firmware/binary_led/` | Pico 2 programı (Arduino) |
+| `firmware/binary_led/` | Pico 2 programı (Arduino), Arm çekirdeğinde çalışır |
+| `firmware/riscv/` | RISC-V çekirdeğinde çalışan küçük program |
 | `bilgisayar/` | kart kodunu bilgisayarda çalıştıran küçük programlar |
 | `testler/` | sınamalar; `elle_yazilmis.tsv` elle yazılmış 145 sınama yazısı |
 | `araclar/` | derleme, karta yükleme, kartla konuşma, ses kaydı, şema çizimi |
@@ -104,6 +123,7 @@ kodu bilgisayarda da derlenir ve Python ile aynı cevabı verdiği testlerle den
 | Desen | Nerede | Neden |
 |---|---|---|
 | Strategy | `IGirdi` → `SeriGirdi`, `MikrofonGirdi` | yazının nereden geldiği değişebilir |
+| Strategy | `IYardimci` → `RiscvCekirdek` | çarpımlar tek çekirdekle de iki çekirdekle de yapılabilir |
 | Observer | `IGosterge` → `LedGosterge`, `KartIsigi`, `SeriGosterge` | sonuç bütün göstergelere bildirilir |
 | Adapter | `ISesKaynagi` → `I2sMikrofon`, `SeriSes` | mikrofon kütüphanesi değişse de program değişmez; testte başka kaynak takılır |
 | Facade | `DilModeli::cevapla`, `SesModeli::dinle` | model tek fonksiyonla kullanılır |
@@ -130,13 +150,14 @@ python testler/test_esitlik.py   # dil modeli: C++ ile Python aynı mı
 python testler/test_ses.py       # ses tanıma: C++ ile Python aynı mı, uzun ses akışında ne duyuyor
 python testler/test_kart.py      # gerçek kart, yazıyla
 python testler/test_kart_ses.py  # gerçek kart, USB'den yollanan sesle (mikrofonlu sürüm yüklü olmalı)
+python testler/test_kart_riscv.py  # gerçek kart, Arm ve RISC-V gerçekten birlikte mi çalışıyor
 ```
 
 Testlerin bir kısmı, depoya girmeyen büyük dosyaları ister. Onlar bir kez üretilir: `test_esitlik.py` için
 `python egitim/veri.py`, ses testleri için `python egitim/ses_uret.py` (Windows gerekir).
 
 Kartın kendi komutları (`konus.py` içinde yazılır): `/led` LED'leri sırayla yakar, `/ses` mikrofonun ses düzeyini
-gösterir, `/uret` modele cümle yazdırır, `/bilgi` kartın durumunu yazar.
+gösterir, `/uret` modele cümle yazdırır, `/cekirdek` Arm ve RISC-V'yi karşılaştırır, `/bilgi` kartın durumunu yazar.
 
 Modelleri baştan eğitmek için sırayla:
 

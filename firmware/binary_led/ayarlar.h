@@ -4,6 +4,9 @@
 #ifndef MIKROFON
 #define MIKROFON 0  // 0: yazı yalnızca seri porttan, 1: ayrıca INMP441 mikrofondan
 #endif
+#ifndef RISCV_YARDIM
+#define RISCV_YARDIM 1  // 1: modelin çarpımlarını Arm ve RISC-V çekirdekleri paylaşır, 0: hepsini Arm yapar
+#endif
 #ifndef LED_SAYISI
 #define LED_SAYISI 4  // 4 LED ile 0-15, 7 LED ile 0-99 gösterilir
 #endif

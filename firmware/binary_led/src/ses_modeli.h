@@ -29,7 +29,7 @@ class SesModeli {
     Matris w;
     const float *norm, *sabit;
   };
-  static constexpr int EN_COK_AN = (EN_COK_KARE + 1) / 2;
+  static_assert((EN_COK_KARE + 1) / 2 <= EN_COK_AN, "matris.h: EN_COK_AN küçük");
   Matris giris_, cikis_;
   const float *girisSabit_, *normSon_, *cikisSabit_;
   Katman katman_[SES_KATMAN];

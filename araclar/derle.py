@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 
+import riscv_derle
+
 KOK = pathlib.Path(__file__).resolve().parent.parent
 CIZIM = KOK / "firmware" / "binary_led"
 KART = "rp2040:rp2040:rpipico2:opt=Optimize2"  # Pico 2, Arm çekirdekler, 150 MHz, -O2
@@ -60,6 +62,8 @@ def main():
     ap.add_argument("--led", type=int, default=4, choices=(4, 7))
     a = ap.parse_args()
     cli = arduino_cli()
+    if riscv_derle.derleyici():  # yoksa depodaki hazır makine kodu kullanılır
+        riscv_derle.main()
     for s in a.surum or SURUM:
         derle(cli, s, a.led)
 

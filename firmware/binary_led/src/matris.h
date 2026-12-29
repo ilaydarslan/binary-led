@@ -15,7 +15,13 @@ struct Matris {
   const float *olcek;
   int satir, sutun;
 };
-constexpr int EN_GENIS = 172;  // carp ile kullanılan en geniş matrisin sütun sayısı
+constexpr int EN_GENIS = 172;  // carp ile kullanılan matrislerin en çok satır ve sütun sayısı
+constexpr int EN_COK_AN = 130;  // evrisim'in ürettiği en çok çıkış anı
+constexpr int EN_COK_BOY = 5;   // evrisim'in baktığı en çok komşu an
+
+// Çarpımları paylaşacak ikinci çekirdek (karttaki RISC-V). nullptr: bütün işi bu çekirdek yapar.
+class IYardimci;
+void yardimciAta(IYardimci *yardimci);
 
 // Vektörü int8'e çevirir: en büyük sayı 127'ye denk gelir. x = xq * (dönen ölçek)
 float nicemle(const float *x, int n, int8_t *xq);

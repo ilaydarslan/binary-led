@@ -3,7 +3,7 @@
 
   python araclar/konus.py
 
-"on iki" yazıp Enter'a basın. Çıkmak için boş satırda Enter. Kart komutları: /led /uret /ses /bilgi
+"on iki" yazıp Enter'a basın. Çıkmak için boş satırda Enter. Kart komutları: /led /uret /cekirdek /ses /bilgi
 """
 import os
 import sys
