@@ -88,70 +88,75 @@ def dosya(ad, g, b, baslik, alt, govde):
 
 # --- 1: LED'ler -------------------------------------------------------------------------------
 
+def breadboard(x0, y0):
+    """Grubun breadboard'unun sol yarısı: A üstte, en üstte mavi çizgi. (çizim, delik yeri işlevi) döndürür."""
+    ARA = 28
+    satir = {h: y0 + 122 + ARA * i + (34 if i > 4 else 0) for i, h in enumerate("ABCDEFGHIJ")}
+    alt = satir["J"] + 42
+    satir |= {"-": y0 + 26, "+": y0 + 54}
+
+    def delik(k, sira):  # k: soldan kaçıncı sütun; breadboard'daki "0" yazısı 1. sütunun üstündedir
+        return x0 + ARA * k, satir[sira]
+
+    g = ARA * 31 + 34
+    s = [dikdortgen(x0 - 34, y0 + 84, g, alt - y0 - 86, "#f1f0eb", 7, 'stroke="#cfcbc0"'),
+         dikdortgen(x0 - 34, satir["E"] + 20, g, 22, "#d9d7cf", 0)]
+    ray = [k - 0.2 for ilk in (2, 8, 14, 20, 26) for k in range(ilk, ilk + 5)]
+    for y, soluk in (y0, 1), (alt, 0.4):  # alttaki − ve + sıraları kullanılmıyor
+        s.append(f'<g opacity="{soluk}">' + dikdortgen(x0 - 34, y, g, 82, "#f6f5f1", 7, 'stroke="#cfcbc0"'))
+        for dy, renk, isaret, ty in (9, "#2f80c9", "−", 32), (72, "#d6457a", "+", 63):
+            s.append(f'<line x1="{x0 + ARA}" x2="{x0 + ARA * 30.6}" y1="{y + dy}" y2="{y + dy}" stroke="{renk}" stroke-width="4"/>')
+            s.append(yazi(x0 - 12, y + ty, isaret, 25, renk, "middle", True))
+        s += [dikdortgen(x0 + ARA * k - 4, y + dy - 4, 8, 8, "#8b877c", 1.5) for dy in (26, 54) for k in ray]
+        s.append("</g>")
+    for h in "ABCDEFGHIJ":
+        s += [dikdortgen(x0 + ARA * k - 4, satir[h] - 4, 8, 8, "#8b877c", 1.5) for k in range(31)]
+        s.append(yazi(x0 - 22, satir[h] + 6, h, 17, "#333", "middle", True))
+    for n in range(0, 26, 5):
+        s.append(yazi(x0 + ARA * (n + 1) - 7, satir["A"] - 14, str(n), 20 if n > 5 else 14, "#111" if n > 5 else "#888", "end", n > 5))
+    return s, delik
+
+
+def halka(x, y):
+    return daire(x, y, 10, "none", 'stroke="#d6008f" stroke-width="3.5"')
+
+
 def ledler():
     pinler = ayar("LED_PINLERI")[:4]
-    sutun = {i: 25 - 5 * i for i in range(4)}  # 1'ler basamağı en sağda
-    ARA, X0 = 21, 420
-
-    def delik(s, sira):  # breadboard deliği: sütun 1.., sıra a-j ya da "-" / "+"
-        y = {"+": 212, "-": 233}.get(sira)
-        if y is None:
-            i = "jihgfedcba".index(sira)
-            y = 272 + ARA * i + (24 if i > 4 else 0)
-        return X0 + ARA * s, y
-
-    k = {bacak(f"GP{p}"): RENK[i] for i, p in enumerate(pinler)} | {bacak("GP5") + 1: RENK[4]}
-    govde, pim = pico(60, 130, k)
-    s = [govde]
-    # breadboard
-    s.append(dikdortgen(X0, 196, ARA * 31, 330, "#f4f1ea", 8, 'stroke="#cfc8b8"'))
-    s.append(f'<line x1="{X0 + 12}" x2="{X0 + ARA * 30.5}" y1="201" y2="201" stroke="#d64545" stroke-width="2"/>')
-    s.append(f'<line x1="{X0 + 12}" x2="{X0 + ARA * 30.5}" y1="247" y2="247" stroke="#1c6dd0" stroke-width="3"/>')
-    for sira in "-+jihgfedcba":
-        for c in range(1, 31):
-            if sira in "-+" and c % 6 == 0:
-                continue
-            x, y = delik(c, sira)
-            s.append(dikdortgen(x - 3.5, y - 3.5, 7, 7, "#8d8778", 1.5))
-        x, y = delik(0, sira)
-        s.append(yazi(x + 5, y + 5, {"-": "−"}.get(sira, sira), 14, {"-": "#1c6dd0", "+": "#d64545"}.get(sira, "#666"), "middle", True))
-    for c in (1, 5, 10, 15, 20, 25, 30):
-        s.append(yazi(delik(c, "a")[0] - (12 if c in sutun.values() else 0), delik(c, "a")[1] + 24, str(c), 13, "#666", "middle"))
-    # kablolar
-    for i in range(4):
-        x, y = pim[bacak(f"GP{pinler[i]}")]
-        hx, hy = delik(sutun[i], "a")
-        s.append(kablo([(x, y), (330 + 14 * i, y), (330 + 14 * i, 610 - 22 * i), (hx, 610 - 22 * i), (hx, hy)], RENK[i], i + 1))
-    x, y = pim[8]
-    hx, hy = delik(2, "-")
-    s.append(kablo([(x, y), (388, y), (388, 176), (hx, 176), (hx, hy)], RENK[4], 5))
-    # direnç ve LED'ler
-    for i in range(4):
-        (x, y1), (_, y2) = delik(sutun[i], "g"), delik(sutun[i], "d")
-        o = (y1 + y2) / 2
-        s.append(f'<line x1="{x}" x2="{x}" y1="{y1}" y2="{y2}" stroke="#888" stroke-width="3"/>')
-        s.append(dikdortgen(x - 8, o - 25, 16, 50, "#e8cfa0", 6, 'stroke="#a98d55"'))
-        for j, renk in enumerate(("#e8590c", "#e8590c", "#7a4a1e", "#c9a227")):
-            s.append(dikdortgen(x - 8, o - 19 + 11 * j, 16, 5, renk, 0))
-        (ux, uy), (kx, ky) = delik(sutun[i], "j"), delik(sutun[i] + 1, "-")
-        s.append(f'<path d="M{ux},{uy} L{ux},150" stroke="#777" stroke-width="3.5" fill="none"/>')
-        s.append(f'<path d="M{kx},{ky} L{kx},150" stroke="#777" stroke-width="3.5" fill="none"/>')
+    sayi = [25 - 5 * i for i in range(4)]  # LED'in durduğu sütunun üstündeki sayı; 1'ler basamağı en sağda
+    toprak = bacak(f"GP{pinler[3]}") + 1
+    govde, pim = pico(40, 130, {bacak(f"GP{p}"): RENK[i] for i, p in enumerate(pinler)} | {toprak: RENK[4]})
+    s, delik = breadboard(431, 205)
+    s.append(govde)
+    for i, n in enumerate(sayi):  # LED'ler ve dirençler
+        (ux, uy), (kx, ky) = delik(n + 1, "A"), delik(n + 1.8, "-")
+        for x, y in (ux, uy), (kx, ky):
+            s.append(f'<path d="M{x},{y} L{x},150" stroke="#6d6d6d" stroke-width="4.5" stroke-linecap="round"/>')
         m = (ux + kx) / 2
-        s.append(f'<path d="M{m - 19},152 L{m - 19},122 A19,19 0 0 1 {m + 19},122 L{m + 19},152 Z" fill="#ff5a4d" stroke="#b3261e" stroke-width="2"/>')
-        s.append(yazi(m, 143, str(2 ** i), 19, "#fff", "middle", True))
-    x, y = delik(sutun[3], "j")
-    s.append(yazi(x - 10, 170, "uzun bacak", 13, "#444", "end"))
-    s.append(yazi(delik(sutun[3] + 1, "-")[0] + 9, 184, "kısa bacak", 13, "#444"))
-    s.append(yazi(delik(sutun[0], "f")[0] + 18, delik(1, "f")[1] + 22, "330 Ω direnç", 14, "#444"))
-    # liste
-    y = 675
-    s.append(yazi(420, y, "Kablolar (dişi uç Pico'ya, erkek uç breadboard'a; rengi önemli değil)", 16, "#111", kalin=True))
-    satirlar = [f"GP{pinler[i]}  →  {sutun[i]}. sütun, a deliği   ({2 ** i}'ler basamağı)" for i in range(4)]
-    satirlar.append("GP5'in altındaki GND  →  mavi çizgili (−) sıra, LED'lerin kısa bacaklarıyla aynı sıra")
+        s.append(f'<path d="M{m - 22},154 L{m - 22},116 A22,22 0 0 1 {m + 22},116 L{m + 22},154 Z" fill="#ffd43b" stroke="#b38600" stroke-width="2"/>')
+        s.append(yazi(m, 142, str(2 ** i), 21, "#5c4400", "middle", True))
+        (x, y1), (_, y2) = delik(n + 1, "D"), delik(n + 1, "G")
+        o = (y1 + y2) / 2
+        s.append(f'<line x1="{x}" x2="{x}" y1="{y1}" y2="{y2}" stroke="#6d6d6d" stroke-width="4.5" stroke-linecap="round"/>')
+        s.append(dikdortgen(x - 10, o - 32, 20, 64, "#e8cfa0", 7, 'stroke="#a98d55"'))
+        s += [dikdortgen(x - 10, o - 24 + 14 * j, 20, 6, renk, 0) for j, renk in enumerate(("#e8590c", "#e8590c", "#7a4a1e", "#c9a227"))]
+    x, y = delik(sayi[3] + 1, "-")
+    s.append(yazi(x - 13, 186, "uzun bacak", 16, "#111", "end", True) + yazi(x + 34, 186, "kısa bacak", 16, "#111", kalin=True))
+    s.append(yazi(delik(sayi[0] + 1, "E")[0] + 18, delik(0, "E")[1] + 36, "330 Ω", 16, "#444"))
+    for i, n in enumerate(sayi):  # kablolar
+        (x, y), (hx, hy) = pim[bacak(f"GP{pinler[i]}")], delik(n + 1, "J")
+        dik, alt = 342 - 12 * i, hy + 118 - 24 * i
+        s.append(kablo([(x, y), (dik, y), (dik, alt), (hx, alt), (hx, hy)], RENK[i], i + 1) + halka(hx, hy))
+    (x, y), (hx, hy) = pim[toprak], delik(1.8, "-")
+    s.append(kablo([(x, y), (362, y), (362, 176), (hx, 176), (hx, hy)], RENK[4], 5) + halka(hx, hy))
+    y = delik(0, "J")[1] + 172
+    s.append(yazi(385, y, "Kablolar: delikli ucu Pico'ya, iğneli ucu breadboard'a. Rengi önemli değil.", 17, "#111", kalin=True))
+    satirlar = [f"GP{p}  →  {n} sayısının altındaki sütun, J sırası   ({2 ** i}'ler basamağı)" for i, (p, n) in enumerate(zip(pinler, sayi))]
+    satirlar.append(f"GP{pinler[3]}'in hemen altındaki GND  →  en üstteki mavi çizginin altındaki − sırası")
     for i, t in enumerate(satirlar):
-        s.append(daire(432, y + 23 + 25 * i, 10, RENK[i]) + yazi(432, y + 28 + 25 * i, str(i + 1), 13, "#fff", "middle", True))
-        s.append(yazi(452, y + 28 + 25 * i, t, 15))
-    dosya("sema_1_ledler.svg", 1110, 830, "1. şema: LED'ler",
+        s.append(daire(398, y + 24 + 27 * i, 11, RENK[i]) + yazi(398, y + 29 + 27 * i, str(i + 1), 14, "#fff", "middle", True))
+        s.append(yazi(419, y + 30 + 27 * i, t, 17))
+    dosya("sema_1_ledler.svg", 1345, int(y + 170), "1. şema: LED'ler",
           "Pico ters çevrilmiş, pimleri size bakıyor; adları kartın arkasında yazar. USB takılı DEĞİLKEN bağlayın.", s)
 
 

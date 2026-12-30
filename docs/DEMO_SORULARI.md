@@ -78,6 +78,10 @@ LED'den geçen akımı sınırlar. Direnç olmazsa LED ya da kartın pini bozula
 **Neden 4 LED?**
 4 basamakla 0-15 arası gösterilir. `ayarlar.h` içinde `LED_SAYISI` 7 yapılırsa 0-99 gösterilir.
 
+**LED'ler neden soldan sağa 8, 4, 2, 1?**
+İkilik sayılar da kâğıda yazdığımız sayılar gibi okunur: en küçük basamak en sağdadır. "on iki" deyince soldaki iki LED
+yanar: 8 + 4 = 12, yani 1100.
+
 **Mikrofonda neden üç sinyal kablosu var?**
 SCK saat vuruşudur, WS "şimdi sol kanal" der, SD sesin kendisidir. Bu yönteme I2S denir.
 

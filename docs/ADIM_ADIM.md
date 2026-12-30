@@ -41,28 +41,35 @@ düğmesi → **Download ZIP**) ve komutlardaki klasör yolunu indirdiğiniz yer
 ![LED şeması](sema_1_ledler.svg)
 
 1. USB kablosunu Pico'dan çıkarın.
-2. Breadboard'u, sütun numaraları soldan sağa artacak biçimde önünüze koyun.
-3. İlk LED'i alın. Bacaklarından biri daha uzundur.
-4. Uzun bacağı 10. sütunun **j** deliğine takın.
-5. Kısa bacağı hemen yukarıdaki **mavi çizgili (−)** sıranın bir deliğine takın.
-6. Aynısını kalan üç LED için 15, 20 ve 25. sütunlarda yapın.
-7. Bir direnci alın, iki bacağını aşağı bükün. Yönü önemli değil.
-8. Direncin bir bacağını 10. sütunun **g**, öbürünü yine 10. sütunun **d** deliğine takın. Ortadaki boşluğun üstünden geçer.
-9. Aynısını 15, 20 ve 25. sütunlar için yapın.
+2. Breadboard'u önünüze koyun: **A** harfi üstte, mavi çizgi en yukarıda olsun. Harfler ve sayılar iki taraftan da
+   okunsun diye iki kez basılmıştır; alt kenardaki ters sayılara bakmayın.
+3. İlk LED'i alın. Bacaklarından biri daha uzundur. İki bacağı V harfi gibi hafifçe ayırın.
+4. Uzun bacağı 10 sayısının altındaki **A** deliğine takın.
+5. Kısa bacağı en üstteki **mavi çizginin** hemen altındaki sıraya (−) takın.
+6. Aynısını kalan üç LED için 15, 20 ve 25 sayılarının altında yapın. Sayılar deliklerin tam üstüne denk gelmeyebilir,
+   bir delik kayması sorun değildir.
+7. Bir direnci alın, iki bacağını U harfi gibi aşağı bükün. Yönü önemli değil.
+8. Direncin bir bacağını **D**, öbürünü **G** sırasına takın. İkisi de LED'in uzun bacağıyla **aynı dikey sırada**
+   olmalı. Direnç ortadaki oluğun üstünden geçer.
+9. Aynısını diğer üç LED için yapın.
 10. Pico'yu ters çevirin: pimleri size baksın, USB girişi yukarıda olsun. Pim adları kartın arkasında yazar.
 11. Beş dişi-erkek kabloyu alın. Dişi (delikli) uç Pico'nun pimine, erkek (iğneli) uç breadboard'a girer:
 
 | Kablo | Pico'daki yazı | Breadboard |
 |---|---|---|
-| 1 | GP2 | 25. sütun, **a** |
-| 2 | GP3 | 20. sütun, **a** |
-| 3 | GP4 | 15. sütun, **a** |
-| 4 | GP5 | 10. sütun, **a** |
-| 5 | GP5'in hemen altındaki GND | mavi çizgili (−) sıra, LED'lerin kısa bacaklarıyla aynı sıra |
+| 1 | GP2 | 25 sayısının altındaki sütun, **J** sırası |
+| 2 | GP3 | 20 sayısının altındaki sütun, **J** sırası |
+| 3 | GP4 | 15 sayısının altındaki sütun, **J** sırası |
+| 4 | GP5 | 10 sayısının altındaki sütun, **J** sırası |
+| 5 | GP5'in hemen altındaki GND | en üstteki mavi çizginin altındaki − sırası, LED'lerin kısa bacaklarıyla aynı sıra |
+
+Mavi çizgi ortada kesiliyorsa GND kablosu da LED'lerin olduğu yarıda durmalı.
 
 12. **USB'yi takmadan önce** devrenin fotoğrafını Claude'a gönderin; birlikte denetleyelim.
 13. USB'yi takın. LED'ler sağdan sola birer birer, sonra hepsi birden yanıp sönmeli.
 14. B bölümündeki komutu yeniden çalıştırıp `on iki` yazın. Soldaki iki LED yanmalı.
+
+LED'ler kâğıda yazılan sayı gibi okunur: en sağdaki 1'ler, en soldaki 8'ler basamağıdır.
 
 Yanmayan LED olursa o LED'i çıkarıp ters çevirerek takın. Yine yanmazsa LED'in, direncin ve kablonun aynı sütunda
 olduğuna bakın.
@@ -101,18 +108,21 @@ Lehim yapılırken kartın ortasındaki küçük deliğe (ses deliği) lehim ya 
 
 ## E. Sesinizi tanıtma (önerilir)
 
-Ses modeli şimdilik yalnızca bilgisayar sesleriyle eğitildi. Sizin sesinizi iyi tanıması için gruptaki herkesin
-sayıları okuması gerekir. Bir tur yaklaşık 2 dakika sürer. Kart ve mikrofon gerekmez, bilgisayarın mikrofonu yeter.
+Ses modeli, sesini duyduğu kişileri daha iyi anlar. Bunun için gruptaki herkesin sayıları okuması gerekir. İki tur
+yaklaşık 6 dakika sürer.
 
-1. Sessiz bir odada aşağıdaki komutu çalıştırın:
+1. Mikrofonlu sürüm yüklü (F bölümü), kart ve mikrofon takılı olsun. Sessiz bir odada mikrofonu masaya, ağzınızdan
+   20-30 santimetre uzağa koyup aşağıdaki komutu çalıştırın. Kart yanınızda değilse sondaki `--kart` yazısını silin,
+   bilgisayarın mikrofonu kullanılır.
 
 ```powershell
-python $HOME\Projeler\binary-led-model\araclar\ses_kaydet.py
+python $HOME\Projeler\binary-led-model\araclar\ses_kaydet.py --kart
 ```
 
-2. Kısa adınızı yazıp Enter'a basın.
-3. Ekrana gelen her sözcüğü normal sesinizle söyleyin. Gerisi kendiliğinden ilerler.
-4. Herkes iki tur yapsın.
+2. Kısa adınızı yazıp Enter'a basın, hazır olunca bir daha Enter'a basın.
+3. Ekrana gelen her sözcüğü bir kez, normal sesinizle söyleyin. Gerisi kendiliğinden ilerler. Yanlış söylerseniz boşluk
+   tuşuna basın, aynı sözcük yeniden gelir.
+4. "Bir tur daha?" sorusuna `e` deyin. Herkes iki tur yapsın.
 5. Bitince Claude'a "ses kayıtları hazır" yazın. Modeli yeniden eğitip karta yükler.
 
 Kayıtlar yalnızca bu bilgisayarda durur, GitHub'a gitmez.
