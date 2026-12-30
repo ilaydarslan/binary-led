@@ -12,7 +12,10 @@ class I2sMikrofon : public ISesKaynagi {
   int oku(int16_t *ornek, int adet) override;
 
  private:
+  float suz(int32_t x);
+
   I2S i2s_{INPUT};
   int sck_, sd_;
+  float once_[2] = {}, sonra_[2] = {};  // süzgecin bir önceki girdileri ve çıktıları
 };
 #endif

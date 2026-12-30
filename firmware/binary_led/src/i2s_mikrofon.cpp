@@ -13,13 +13,26 @@ bool I2sMikrofon::basla() {
   return oldu;
 }
 
+// Nefes, hava akımı ve masa titreşimi 50 Hz'in altında kalır ama konuşmadan güçlü olabilir. Sesi 16 bite
+// sığdırırken taşmasın diye önce bunları süzer (art arda iki yüksek geçiren süzgeç).
+float I2sMikrofon::suz(int32_t x) {
+  constexpr float A = 0.98056f;  // exp(-2 pi 50 / 16000)
+  float s = x;
+  for (int i = 0; i < 2; i++) {
+    sonra_[i] = s - once_[i] + A * sonra_[i];
+    once_[i] = s;
+    s = sonra_[i];
+  }
+  return s;
+}
+
 int I2sMikrofon::oku(int16_t *ornek, int adet) {
   int n = 0;
   int32_t sol, sag;
   while (n < adet && i2s_.available() >= 8) {
     i2s_.read32(&sol, &sag);  // L/R bacağı GND'de olduğu için ses sol kanaldadır
-    // Konuşma, 24 bitlik ölçeğin çok küçük bir kısmını kullanır: üst 16 bit yerine 4 bit aşağısı (16 kat)
-    ornek[n++] = (int16_t)constrain(sol >> 12, -32768, 32767);
+    // Konuşma, 24 bitlik ölçeğin küçük bir kısmını kullanır: 256'ya değil 32'ye bölmek 8 kat yükseltir
+    ornek[n++] = (int16_t)constrain(lroundf(suz(sol >> 8) / 32), -32768, 32767);
   }
   return n;
 }
