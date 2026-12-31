@@ -125,7 +125,9 @@ yeniden başlayınca iki yuva da Arm olur. Kart, `/cekirdek` komutuyla iki işle
 | `testler/` | sınamalar; `elle_yazilmis.tsv` elle yazılmış 145 sınama yazısı |
 | `araclar/` | derleme, karta yükleme, kartla konuşma, ses kaydı, şema çizimi |
 | `dist/` | derlenmiş, karta yüklenmeye hazır programlar (`.uf2`, yalnızca Pico 2 için) |
-| `docs/` | bağlantı şemaları, kurulum adımları, demo soruları |
+| `docs/` | bağlantı şemaları, kurulum adımları, demo soruları, grup üyelerinin görev tarifleri |
+| `olcumler/` | raporda kullanılan ölçüm sonuçları |
+| `rapor/` | proje raporunun bölümleri |
 
 ## Tasarım
 
@@ -161,6 +163,8 @@ python testler/test_kart.py      # gerçek kart, yazıyla
 python testler/test_kart_ses.py  # gerçek kart, USB'den yollanan sesle (mikrofonlu sürüm yüklü olmalı)
 python testler/test_kart_riscv.py  # gerçek kart, Arm ve RISC-V gerçekten birlikte mi çalışıyor
 ```
+
+Kart gerektirmeyen testler her commit'te GitHub'da da kendiliğinden çalışır (deponun **Actions** sekmesi).
 
 Testlerin bir kısmı, depoya girmeyen büyük dosyaları ister. Onlar bir kez üretilir: `test_esitlik.py` için
 `python egitim/veri.py`, ses testleri için `python egitim/ses_uret.py` (Windows gerekir).

@@ -1,0 +1,150 @@
+Bu metnin tamamı, görevi alan grup üyesinin kullandığı yapay zekâ asistanına (ChatGPT, Claude, Gemini...) verilir.
+
+Bu görevi benimle birlikte yap: dosyaları hazırla, neyi neden yaptığını Türkçe ve sade bir dille anlat, depoya
+ekleme adımlarını tek tek söyle.
+
+======================== PROJE ========================
+Üç kişilik bir üniversite ödevi. Mikrofona "on iki" denince Raspberry Pi Pico 2 kartına bağlı dört LED'de 12'nin ikilik
+karşılığı olan 1100 yanıyor. Yazıdan ikiliğe çeviriyi, sıfırdan eğitilmiş küçük bir Türkçe dil modeli yapıyor. Kod
+çalışıyor. Depo herkese açık: https://github.com/ilaydarslan/binary-led
+Bu görevin konusu DİL MODELİ ve EĞİTİM VERİSİ. Kart gerekmiyor: testler GitHub'da kendiliğinden çalışıyor.
+
+======================== GÖREV ========================
+Dört yeni dosya hazırla. Depodaki başka hiçbir dosyaya dokunma.
+  1) testler/test_veri.py            eğitim verisini üreten kodun testleri
+  2) testler/elle_yazilmis_2.txt     modeli sınamak için benim yazacağım 40 cümle
+  3) rapor/2_dil_modeli.md           raporun dil modeli bölümü, en fazla 2 sayfa
+  4) rapor/1_giris_ve_devre.md       raporun giriş bölümü, en fazla 1 sayfa
+
+================ 1. DOSYA: testler/test_veri.py ================
+Kurallar:
+- Python 3, yalnızca standart kütüphane. pytest yok: dosya "python testler/test_veri.py" diye çalışır.
+- Başı şöyledir:
+      import pathlib, random, sys
+      sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "egitim"))
+      import harfler
+      import veri
+- Her test ayrı bir işlevdir ve True ya da False döndürür. Üstünde neyi sınadığını anlatan bir satır Türkçe yorum olsun.
+- Program her test için "tamam  <ad>" ya da "HATA   <ad>" yazar. Hata varsa sys.exit(1) ile biter.
+- Rastgele sayılar sabit tohumlu olsun: r = random.Random(1).
+
+Kullanacağın arayüz bu kadar, başka işlev uydurma:
+
+  harfler.ALFABE                      modelin bildiği 47 karakter (bir metin). 0. karakter satır sonudur ("\n").
+  harfler.sadelestir(yazi) -> str     küçük harfe çevirir, bilmediği işaretleri boşluk yapar, boşlukları tekler, en çok
+                                      54 harf bırakır
+  harfler.kodla(yazi) -> list         her karakterin ALFABE içindeki sırası
+  harfler.coz(numaralar) -> str       kodla'nın tersi
+  harfler.cevap_ayikla(yazi) -> str   modelin yazdığından baştaki 0 ve 1'leri alır, hiç yoksa "?"
+  veri.yaziyla(n) -> str              12 -> "on iki"  (0-99)
+  veri.ikilik(n) -> str               12 -> "1100"
+  veri.ekle(n, hal, False, r) -> str  sayının ekli hali. hal: "i", "in" ya da "e"
+  veri.boz(yazi, r) -> str            yazıda tek bir yazım yanlışı yapar
+  veri.uydurma(r) -> str              Türkçeye benzeyen, anlamsız bir sözcük
+  veri.satir_uret(r)                  bir eğitim satırı: .girdi (yazı), .cevap ("1100" ya da "?"), .tur (türü)
+
+Yazılacak testler (beklenen sonuçlar kesindir):
+  a) yaziyla: 0 "sıfır", 7 "yedi", 10 "on", 12 "on iki", 20 "yirmi", 40 "kırk", 99 "doksan dokuz". 0-99 arasındaki 100
+     yazının hepsi birbirinden farklıdır.
+  b) ikilik: 0 "0", 1 "1", 12 "1100", 15 "1111", 99 "1100011". Her n için int(ikilik(n), 2) == n.
+  c) sadelestir: "ON İKİ" -> "on iki", "IŞIK" -> "ışık", "  on   iki " -> "on iki", "ÜÇ!" -> "üç", "on-iki" -> "on iki",
+     "çok=garip\tyazı" -> "çok garip yazı", "" -> "", 80 tane x -> 54 tane x.
+  d) sadelestir, 5000 rastgele yazıda (büyük-küçük harf, rakam, noktalama, emoji karışık, en çok 90 karakter): sonuç en
+     çok 54 harftir, başında ve sonunda boşluk yoktur, yan yana iki boşluk yoktur, bütün karakterleri ALFABE'dedir ama
+     "\n", "=" ve "?" içermez. Sonuca bir daha uygulanınca değişmez.
+  e) ALFABE'de 47 farklı karakter vardır. coz(kodla("on iki=1100\n")) aynı yazıyı verir. kodla("\n") == [0].
+  f) cevap_ayikla: "1100\n" -> "1100", "0\n" -> "0", "?\n" -> "?", "" -> "?", "10?1" -> "10", "abc" -> "?".
+  g) ekle: 12 için "i", "in", "e" -> "on ikiyi", "on ikinin", "on ikiye"; 5 için "beşi", "beşin", "beşe"; 4 için "e" ->
+     "dörde".
+  h) boz: 0-99'un yazılışlarının her birine 50 kez uygulanınca uzunluk en çok 1 değişir.
+  i) uydurma: 5000 sözcüğün hepsi en az 3 harflidir, yalnızca harflerden oluşur ve hiçbiri "bir", "yirmi" gibi bir sayı
+     sözcüğü değildir.
+  j) satir_uret, 20000 satır: cevap ya "?" ya da 0-99 arası bir sayının başında fazladan sıfır olmayan ikilik yazılışıdır.
+     sadelestir(girdi) == girdi. "?" cevaplıların oranı %8 ile %16 arasındadır.
+  k) Aynı tohumla (random.Random(7)) iki kez üretilen 500 satır birebir aynıdır.
+  l) Kendin en az iki test daha düşünüp ekle ve bana neden eklediğini söyle.
+
+================ 2. DOSYA: testler/elle_yazilmis_2.txt ================
+Bu dosyadaki cümleleri SEN YAZMA. Amaç, modeli bir insanın yazdığı ve hiç görmediği cümlelerle sınamak. Cümleleri benden
+iste, sen yalnızca biçimle:
+- Her satır "yazı = sayı" biçimindedir. Sayı yoksa ya da 0-99 dışındaysa "yazı = ?". "#" ile başlayan satır açıklamadır.
+- Benden 40 cümle iste: 20 tanesi içinde sayı geçen komut ya da cümle, 10 tanesi telefonda hızlı yazar gibi yanlış
+  yazılmış sayı, 10 tanesi içinde sayı olmayan cümle. Sayıları 0-99 arasından karışık seçeyim.
+- Model bir cümlede tek sayı bekler. "on iki elma, üç armut" gibi iki sayılı cümle yazarsam beni uyar.
+- İlk satır şu olsun: # Bu 40 cümleyi grup üyesi kendisi yazdı; model bu cümleler yazılmadan önce eğitildi.
+- Örnek: "akşama yirmi üç kişi geliyoruz = 23", "otz iki = 32", "hava bugün kapalı = ?"
+Modelin kaçını bildiği, dosya depoya eklenince GitHub'da "Dil modelinin doğruluğu" adımında "elle yazılmış" satırında
+yazar. Depoda 145 cümle daha var, toplam 185 görünmeli. Yanlış bildikleri aynı yerde "[elle yazılmış]" diye listelenir.
+
+================ 3. DOSYA: rapor/2_dil_modeli.md ================
+Türkçe, sade, en fazla 850 kelime. "# 2. Dil modeli" başlığıyla başlar. Alt başlıklar: Ne yapıyor; Eğitim verisi; Modelin
+yapısı; Eğitim; Karta sığdırma; Sonuçlar. Cümleleri kendin kur; yalnızca aşağıdaki bilgileri kullan, sayı uydurma,
+ondalıkları virgülle yaz:
+- Tek yaptığı, sıradaki harfi tahmin etmek. "on iki=" verilince sıradaki harflere "1", "1", "0", "0" ve satır sonu der.
+  Sayı bulamazsa "?" der. Çeviriyi if/else ya da tablo yapmaz.
+- Harf harf çalışır: alfabesi 47 karakter, bir seferde en çok 64 karaktere bakar.
+- Yapısı hocanın örnek gösterdiği stories260K ile aynı ailedendir (Llama tarzı transformer): 5 katman, 64 boyut, 4 dikkat
+  başı, ileri besleme 172, toplam 250.752 parametre. RMSNorm, konum için RoPE, ileri beslemede SwiGLU kullanılır.
+- Hazır model ve hazır veri kullanılmadı. Ağırlıklar rastgele sayılarla başladı.
+- Eğitim verisi: kurallarla üretilen 500.000 satır, 199.233 farklı yazı. Türlerinden bazıları: komut 63.348, ses
+  modelinin yanlış duyuşları 59.244, bir yazım yanlışı 55.430, sayı içermeyen 54.960, küçük hikâye 54.325, düzgün yazım
+  37.076, rakam 18.490. Örnekler:
+      on iki=1100
+      on ikı=1100
+      lambaları on iki yap=1100
+      onbiş=1011
+      bir gün ali üç elma yedi=11      ("yedi" burada fiil)
+      merhaba=?
+- Sınama satırları eğitimde hiç geçmeyen yazılardır. Bazı sözcükler ve cümle kalıpları bilerek eğitimden saklandı.
+- Eğitim: PyTorch gibi bir kütüphane yok; türev alan kod numpy ile yazıldı, doğruluğu sayısal türevle sınandı. 7.000 adım,
+  her adımda 256 satır, dizüstü bilgisayarda yaklaşık 17 dakika. Hata 1,99'dan 0,12'ye indi. Eğitimde görmediği yazılarda
+  doğruluk 1.000. adımda %34,9, 3.000. adımda %87,9, 7.000. adımda %95,1.
+- Karta sığdırma: her ağırlık 4 baytlık ondalıklı sayı yerine 1 baytlık tam sayı olarak saklanır (int8), 1 MB yerine 250 KB.
+  Sınama setlerinde doğruluk en çok 0,7 puan değişti.
+- Sonuçlar (tablo): düzgün yazım ve rakamla 0-99: 200/200. Elle yazılmış ilk 145 cümle: 142/145. Hiç görmediği
+  sözcüklerle cümleler: %97,2. Hiç görmediği cümle kalıpları: %98,5. Bir yazım yanlışı: %100. İki yazım yanlışı: %95,8.
+  Sayı içermeyen yazılar: %96,5.
+- 2. dosyadaki 40 cümlenin sonucunu da yaz: kaçını bildi, yanlış bildikleri hangileri, sence neden. Bu sayıyı benden iste.
+- Ezber mi, hesap mı: model 0-99 arasındaki her sayının karşılığını eğitimde gördü. Öğrendiği asıl şey, aynı sayının hiç
+  görmediği yazılışlarını ve cümlelerini tanımak. 100 ve üstünü öğrenmedi, onlara "?" der.
+- Kart ile bilgisayar aynı cevabı veriyor mu: 161 yazının hepsinde aynı.
+
+================ 4. DOSYA: rapor/1_giris_ve_devre.md ================
+Türkçe, sade, en fazla 450 kelime. "# 1. Giriş ve devre" başlığıyla başlar. Alt başlıklar: Amaç; Parçalar; Bağlantılar;
+LED'ler nasıl okunur. Yalnızca aşağıdaki bilgileri kullan:
+- Amaç: söylenen sayıyı ikilik olarak LED'lerde göstermek. Çeviriyi sıfırdan eğitilmiş küçük bir Türkçe dil modeli yapmalı
+  (hazır modeli ince ayarlamak kabul değil) ve çipin iki farklı işlemcisi, Arm ile RISC-V, birlikte çalışmalı. Hepsi
+  yapıldı. Her şey kartın içinde çalışır, internet gerekmez.
+- Akış (küçük bir metin çizimi yap): mikrofon -> ses modeli -> "oniki" -> dil modeli -> "1100" -> LED'ler
+- Parçalar (tablo): Raspberry Pi Pico 2 (RP2350: Arm Cortex-M33 ve RISC-V Hazard3 çekirdekleri, 150 MHz, 520 KB RAM, 4 MB
+  flash); INMP441 mikrofon (I2S); 4 sarı LED; 4 adet 330 ohm direnç; breadboard; bağlantı kabloları.
+- Bağlantılar (tablo): LED'ler GP2 (1'ler), GP3 (2'ler), GP4 (4'ler), GP5 (8'ler). Mikrofon: SCK -> GP10, WS -> GP11,
+  SD -> GP12, VDD -> 3V3, GND -> GND, L/R -> GND (sol kanal). Mikrofon 3,3 volt ile çalışır, 5 volta bağlanırsa bozulur.
+- Direnç, LED'den geçen akımı sınırlar: (3,3 V - LED'in yaklaşık 2 V'u) / 330 ohm = yaklaşık 4 mA.
+- LED'ler kâğıda yazılan sayı gibi okunur: en sağdaki 1'ler, en soldaki 8'ler basamağı. "on iki" -> 1100 -> soldaki iki
+  LED yanar (8 + 4 = 12). 4 LED ile 0-15 gösterilir. Sayı 15'ten büyükse LED'ler 3 kez, sayı anlaşılmadıysa 1 kez yanıp
+  söner.
+- Şema: ![Bağlantı şeması](../docs/sema_1_ledler.svg) satırını ekle.
+
+======================== TESLİM ========================
+1. Dört dosyayı ayrı kod kutularında, eksiksiz ver.
+2. Sonra beni şu adımlardan geçir (her adımda "oldu" dememi bekle):
+   - GitHub'da giriş yap ve depo davetini kabul et: https://github.com/ilaydarslan/binary-led/invitations
+     (404 çıkarsa ya giriş yapmamışımdır ya da davet daha gönderilmemiştir.)
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=testler/test_veri.py sayfasını aç, birinci dosyayı
+     yapıştır, "Commit changes..." düğmesine bas. Mesaj: "Eğitim verisi testleri (yapay zekâ: ADI)".
+     "Commit directly to the main branch" seçili kalsın.
+   - https://github.com/ilaydarslan/binary-led/actions sayfasında en üstteki satır yeşil tik olmalı (sarı nokta "sürüyor"
+     demektir, yaklaşık 5 dakika; beklemeden sonraki adıma geç, daha sonra yeniden bakarım).
+     Kırmızı çarpıysa hatanın metnini sana yapıştırmamı iste, dosyayı düzelt ve
+     https://github.com/ilaydarslan/binary-led/edit/main/testler/test_veri.py sayfasından yenisini koydur.
+     Test bir beklentiyi tutturamıyorsa beklentiyi değiştirme, bana söyle: kodda hata bulmuş olabiliriz.
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=testler/elle_yazilmis_2.txt sayfasında ikinci dosya için
+     aynısını yap. Mesaj: "40 yeni sınama cümlesi". Actions bitince o satıra tıklat, sayfanın altındaki özette "elle
+     yazılmış" sonucunu bana buldur; 3. dosyayı bu sonuçla tamamla.
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=rapor/2_dil_modeli.md sayfasında üçüncü dosya için
+     aynısını yap. Mesaj: "Rapor: dil modeli (yapay zekâ: ADI)".
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=rapor/1_giris_ve_devre.md sayfasında dördüncü dosya için
+     aynısını yap. Mesaj: "Rapor: giriş ve devre (yapay zekâ: ADI)".
+3. En sonda dil modelini sade bir dille 10 cümleyle özetle: ne yapıyor, neyle eğitildi, karta nasıl sığdı. Konuyu
+   anladığımı görmek için bana 3 soru sor ve yanıtlarımı düzelt. Demoda bu kısmı ben anlatacağım.

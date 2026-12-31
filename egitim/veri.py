@@ -289,12 +289,14 @@ def satir_uret(r, gizli=None):
 
 
 def elle_yazilmis():
-    """testler/elle_yazilmis.tsv: üreticiden bağımsız, elle yazılmış sınama satırları: [(girdi, cevap)]."""
+    """testler/elle_yazilmis*: üreticiden bağımsız, insanların yazdığı sınama satırları: [(girdi, cevap)].
+    Satır biçimi "yazı <TAB> sayı" ya da "yazı = sayı"; sayı yoksa "?"."""
     satirlar = []
-    for s in (KOK / "testler" / "elle_yazilmis.tsv").read_text(encoding="utf-8").splitlines():
-        if s and not s.startswith("#"):
-            girdi, sayi = s.split("\t")
-            satirlar.append((girdi, sayi if sayi == "?" else ikilik(int(sayi))))
+    for dosya in sorted((KOK / "testler").glob("elle_yazilmis*")):
+        for s in dosya.read_text(encoding="utf-8").splitlines():
+            if s.strip() and not s.startswith("#"):
+                girdi, sayi = s.rsplit("\t" if "\t" in s else "=", 1)
+                satirlar.append((girdi.strip(), "?" if sayi.strip() == "?" else ikilik(int(sayi))))
     return satirlar
 
 

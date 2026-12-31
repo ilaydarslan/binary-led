@@ -1,0 +1,21 @@
+surum,konusan,ortam,dogru_0_15_yuzde,dogru_0_99_yuzde,sayi_olmayan_yuzde
+ilk,Tolga,sessiz oda,92.3,90.7,89.3
+ilk,Tolga,gürültülü,76.9,75.5,83.9
+ilk,David,sessiz oda,90.7,92.3,88.7
+ilk,David,gürültülü,75.8,78.0,88.7
+ilk,Zira,sessiz oda,95.7,94.6,90.4
+ilk,Zira,gürültülü,88.3,82.6,87.2
+ilk,Mark,sessiz oda,96.5,95.3,88.5
+ilk,Mark,gürültülü,83.9,85.5,88.5
+ilk,gruptan bir kişi,sessiz oda,51.2,51.3,
+ilk,gruptan bir kişi,gürültülü,48.2,48.2,
+son,Tolga,sessiz oda,92.9,89.2,83.0
+son,Tolga,gürültülü,78.8,73.2,78.6
+son,David,sessiz oda,87.6,87.6,88.7
+son,David,gürültülü,74.5,73.7,87.9
+son,Zira,sessiz oda,93.8,91.9,91.2
+son,Zira,gürültülü,87.0,82.6,86.4
+son,Mark,sessiz oda,93.0,92.3,85.6
+son,Mark,gürültülü,84.6,80.8,80.6
+son,gruptan bir kişi,sessiz oda,97.8,97.9,
+son,gruptan bir kişi,gürültülü,88.9,89.2,

@@ -1,0 +1,140 @@
+Bu metnin tamamı, görevi alan grup üyesinin kullandığı yapay zekâ asistanına (ChatGPT, Claude, Gemini...) verilir.
+
+Bu görevi benimle birlikte yap: dosyaları hazırla, neyi neden yaptığını Türkçe ve sade bir dille anlat, depoya
+ekleme adımlarını tek tek söyle.
+
+======================== PROJE ========================
+Üç kişilik bir üniversite ödevi. Mikrofona "on iki" denince Raspberry Pi Pico 2 kartına bağlı dört LED'de 12'nin ikilik
+karşılığı olan 1100 yanıyor. Ses modeli duyduğu harfleri yazıyor ("oniki"), sıfırdan eğitilmiş küçük bir Türkçe dil
+modeli de bunu ikiliğe çeviriyor. Kod çalışıyor. Depo herkese açık: https://github.com/ilaydarslan/binary-led
+Bu görevin konusu SES MODELİ ve ÖLÇÜMLER. Ölçümler yapıldı ve bitti; kart gerekmiyor.
+
+======================== VERİ ========================
+Kod çalıştırabiliyorsan şu dört dosyayı indirip sana yüklememi iste (sayfayı açıp Ctrl+S ile kaydederim). Çalıştıramıyorsan
+gerek yok: betiği aşağıdaki sütunlara göre yaz, grafikleri GitHub kendisi çizer.
+  https://raw.githubusercontent.com/ilaydarslan/binary-led/main/olcumler/egitim.csv
+  https://raw.githubusercontent.com/ilaydarslan/binary-led/main/olcumler/gercek_kayitlar.csv
+  https://raw.githubusercontent.com/ilaydarslan/binary-led/main/olcumler/ses_dogrulugu.csv
+  https://raw.githubusercontent.com/ilaydarslan/binary-led/main/olcumler/arm_riscv.csv
+egitim.csv: iki modelin eğitimi. model "dil" ya da "ses". dogruluk_yuzde çoğu satırda boştur.
+    model,adim,hata,dogruluk_yuzde
+    dil,100,1.9893,
+    ses,1000,7.759,64.5
+gercek_kayitlar.csv: gruptan bir kişinin 100 kaydı, satır başına bir kayıt. "ilk": bu kayıtlar eğitime katılmadan önceki
+modeller, "son": katıldıktan sonraki modeller. Sayı olmayan sözcüklerde dogru_cevap "?" olur.
+    soylenen,kayit_no,egitimde_kullanildi,dogru_cevap,ilk_duyulan,ilk_cevap,son_duyulan,son_cevap
+    iki,0,evet,10,çi,?,iki,10
+ses_dogrulugu.csv: hızı, perdesi, yankısı ve gürültüsü değiştirilmiş kayıtlarda doğruluk.
+    surum,konusan,ortam,dogru_0_15_yuzde,dogru_0_99_yuzde,sayi_olmayan_yuzde
+    son,Tolga,sessiz oda,92.9,89.2,83.0
+    son,gruptan bir kişi,gürültülü,88.9,89.2,
+arm_riscv.csv: gerçek kartta süreler (milisaniye).
+    olcum,yalniz_arm_ms,arm_ve_riscv_ms
+    on iki yazısı,122,79
+
+======================== GÖREV ========================
+Şunları hazırla. Depodaki başka hiçbir dosyaya dokunma.
+  1) araclar/grafikler.py        dört CSV'den beş grafik çizen betik
+  2) rapor/3_ses_modeli.md       raporun ses modeli bölümü, en fazla 1,5 sayfa
+  3) rapor/5_olcumler.md         raporun ölçüm bölümü, grafiklerle birlikte en fazla 2 sayfa
+  4) beş PNG dosyası             kod çalıştırabiliyorsan betiği çalıştırıp bana indirt
+
+================ 1. DOSYA: araclar/grafikler.py ================
+- Python 3, yalnızca matplotlib (matplotlib.use("Agg")) ve standart kütüphane (csv, pathlib). pandas yok.
+- Deponun ana klasöründen "python araclar/grafikler.py" diye çalışır: olcumler/ içindeki CSV'leri (UTF-8) okur, PNG'leri
+  rapor/grafikler/ klasörüne yazar (klasör yoksa oluşturur) ve yazdığı dosyaların adlarını ekrana basar.
+- Her grafik ayrı bir işlev olsun, üstünde ne gösterdiğini anlatan bir satır Türkçe yorum bulunsun.
+- Görünüm: 6 x 3,5 inç, dpi 150, beyaz zemin. Eksen adları ve birimler Türkçe, ondalıklar virgüllü. Grafik içine başlık
+  yazma (raporda alt yazısı olacak). Üst ve sağ kenar çizgisi yok; yalnızca yatay, ince, düz, açık gri (#e6e6e6)
+  ızgara, verinin arkasında. Yazılar #191919 ve #666666, hiçbir yazı veri rengiyle yazılmaz.
+- Renkler: 1. mavi #257de0, 2. turuncu #f47230. Tek seri varsa yalnızca mavi ve gösterge (legend) yok; iki seri varsa
+  gösterge çizim alanının üstünde, çerçevesiz. İki farklı Y ekseni aynı grafikte kullanılmaz.
+- Çubuklar sıfırdan başlar, değerleri üstlerinde yazar. Çizgi kalınlığı 2.
+- Çizdikten sonra her grafiğe bak: üst üste binen ya da kesilen yazı varsa düzelt.
+- Grafikler:
+    egitim.png       Yan yana iki ayrı çizgi grafiği: solda dil modeli, sağda ses modeli (hangisi olduğu sağ üst köşede
+                     yazsın). X: eğitim adımı, Y: hata, sıfırdan başlar.
+    once_sonra.png   gercek_kayitlar.csv'den çubuk grafik. Üç grup: "0-15", "16-99", "Sayı olmayan sözcükler". Her grupta iki
+                     çubuk: "Kayıtlar eğitime katılmadan önce" ve "Kayıtlar eğitime katıldıktan sonra". Y: doğru cevap (%),
+                     0-100. Çubukların üstünde "41/64" gibi sayılar yazsın. Çıkması gerekenler: 0-15 için 41/64 ve 64/64,
+                     16-99 için 15/24 ve 24/24, sayı olmayan için 10/12 ve 12/12. dogru_cevap en çok 4 basamaklıysa sayı
+                     0-15 arasındadır.
+    sayilar.png      0'dan 15'e her sayı için bir çubuk: ilk modeller 4 kaydın kaçını doğru anlamış (tek seri). X ekseninde
+                     sayının yazılışı, eğik. Çıkması gereken toplam 41.
+    sesler.png       ses_dogrulugu.csv, surum=son. Beş konuşan için sessiz oda ve gürültülü (iki seri), dogru_0_15_yuzde.
+                     Y: 0-100.
+    arm_riscv.png    Dört ölçüm için iki çubuk: "Yalnız Arm" ve "Arm + RISC-V". Y: süre (ms). Uzun etiketleri iki satıra böl.
+
+================ 2. DOSYA: rapor/3_ses_modeli.md ================
+Türkçe, sade, en fazla 650 kelime. "# 3. Ses modeli" başlığıyla başlar. Alt başlıklar: Sesten resme; Konuşmayı yakalama;
+Model; Eğitim; Grubun sesiyle eğitim; Dil modeliyle iş birliği. Cümleleri kendin kur; yalnızca aşağıdaki bilgileri kullan,
+sayı uydurma, ondalıkları virgülle yaz:
+- Görevi: duyduğu harfleri yazmak. "on iki" denince "oniki" yazar. Sözcük listesi bilmez.
+- Sesten resme: mikrofon saniyede 16.000 örnek yollar. Her 10 milisaniyede bir, 32 milisaniyelik parçanın 32 frekans
+  bandındaki gücü hesaplanır (mel spektrogramı). En güçlü nokta ölçü alınır, böylece yüksek ya da alçak sesle konuşmak
+  sonucu değiştirmez.
+- Mikrofondaki alçak uğultu (nefes, hava akımı) 50 Hz'in altını kesen bir süzgeçle atılır.
+- Konuşmayı yakalama: kart her bantta ortamın gürültüsünü öğrenir. 32 bandın en az 5'i gürültünün yaklaşık 9 dB üstüne
+  çıkıp 50 milisaniye sürerse kayıt başlar, 0,4 saniye sessizlik olunca biter. Başı kesilmesin diye 0,2 saniye öncesi de
+  saklanır.
+- Model: zaman ekseninde evrişimli ağ. 96 kanal, 6 blok (genişleme 1, 2, 4, 1, 2, 4), 185.502 parametre. Her 20
+  milisaniye için 29 Türkçe harfe ve "boş"a puan verir. Art arda gelen aynı harfler teklenir, boşlar atılır:
+  o o _ n _ i i _ k i -> "oniki". Bu yöntemin adı CTC'dir: hangi harfin hangi anda söylendiğini elle işaretlemek
+  gerekmez.
+- Eğitim: sıfırdan, rastgele ağırlıklarla. Veri: Windows'un dört konuşma sesinin 3.604 kaydı ve gruptan bir kişinin INMP441
+  ile aldığı 100 kayıt (16'sı sınama için ayrıldı, eğitimde kullanılmadı). Kayıtların hızı, perdesi, yankısı, gürültüsü ve
+  yüksekliği rastgele değiştirilerek 32.000 örneğe çoğaltıldı. 6.000 adım, dizüstü bilgisayarda yaklaşık 12 dakika.
+- Grubun sesiyle eğitim: yalnızca bilgisayar sesleriyle eğitilen model, gerçek insan sesinde 0-15 arası 64 kaydın 41'ini
+  anlıyordu. En çok "iki" (0/4), "on bir" (0/4), "bir", "yedi" ve "on iki" (1/4) sayılarında yanıldı. "bir" yerine "biç",
+  "bez", "biz"; "iki" yerine "çi", "ikşin" duydu. Kayıtlar eğitime katılınca 64'ünü de anladı; eğitimde kullanılmayan 16
+  kayıt da doğru çıktı.
+- Dil modeliyle iş birliği: ses modeli harfleri bazen yanlış yazar. Dil modeli bu yanlışlarla da eğitildiği için
+  düzeltir: "onbiş" -> 11, "içi" -> 2. Bunun için, grubun sesini ve bilgisayar seslerinden birini hiç duymamış ayrı bir ses
+  modelinin yanlış duyuşları (45.676 örnek) dil modelinin verisine katıldı.
+- Kayıtlar kişisel veri olduğu için depoda yoktur.
+
+================ 3. DOSYA: rapor/5_olcumler.md ================
+Türkçe, sade, en fazla 700 kelime. "# 5. Ölçümler ve yorum" başlığıyla başlar. Beş grafik de kullanılır, örnek:
+![Eğitim boyunca hata](grafikler/egitim.png). Alt başlıklar: Eğitim; Gerçek insan sesi; Diğer sesler ve gürültü; Canlı
+deneme; Hız ve bellek; Sınırlar. Yalnızca bu metindeki ve CSV'lerdeki sayıları kullan. Kullanacağın bilgiler ve yorumlar:
+- Eğitim: dil modelinin hatası 1,99'dan 0,12'ye, ses modelininki 21,4'ten 3,1'e indi. İki modelin hatası ayrı ölçüdedir,
+  birbiriyle karşılaştırılmaz.
+- Gerçek insan sesi: üç grubun önce ve sonra sonuçları (once_sonra.png) ve sayı sayı ilk sonuçlar (sayilar.png). Yorum:
+  yalnızca bilgisayar sesiyle eğitmek yetmiyor, insan "bir"in r'sini hışırtılı söylüyor.
+- Eğitimde kullanılmayan 16 kaydın 16'sı doğru. Bu kayıtlar aynı kişinin, aynı odada, aynı mikrofonla alınmış
+  kayıtlarıdır; başka biri için bu kadar iyi olması beklenmez. Hiç duyulmamış birinde ne olacağına 41/64 bir fikir verir.
+- Diğer sesler ve gürültü (sesler.png): sessiz odada %88-98, gürültülüde %74-89.
+- Canlı deneme: aynı kişi mikrofona 20 sayı söyledi, 20'si LED'lerde doğru yandı.
+- 60 saniyelik boş gürültüde yanlış alarm olmadı (bilgisayarda sınandı).
+- Hız (arm_riscv.png): iki işlemci birlikte çalışınca işler 1,5-1,6 kat hızlanıyor, cevap değişmiyor. İki kat olmamasının
+  nedenleri: RISC-V çekirdeği bu işte Arm'dan biraz yavaş (çarpımların %45'ini yapıyor) ve hesabın bir kısmı
+  paylaştırılmıyor.
+- Konuşma bittikten sonra LED'lerin yanması yaklaşık 0,6 saniye sürer: 0,4 saniye sessizlik beklenir, ses modeli ortalama
+  0,16 saniye, dil modeli yaklaşık 0,07 saniye çalışır.
+- Bellek: program flash'ın %7'sini (298 KB), RAM'in %82'sini (433 KB) kullanıyor. Dil modeli hızlı çalışsın diye RAM'de
+  duruyor.
+- Sınırlar: gerçek insan sesi yalnızca bir kişiyle denendi; yakında başkaları konuşursa kart onları da duyar; 4 LED
+  olduğu için 15'ten büyük sayılar gösterilemiyor (model 99'a kadar biliyor).
+
+======================== TESLİM ========================
+1. Üç dosyayı ayrı kod kutularında, eksiksiz ver. Kod çalıştırabiliyorsan önce betiği yüklediğim CSV'lerle çalıştır,
+   grafikleri bana göster ve indirt.
+2. Sonra beni şu adımlardan geçir (her adımda "oldu" dememi bekle):
+   - GitHub'da giriş yap ve depo davetini kabul et: https://github.com/ilaydarslan/binary-led/invitations
+     (404 çıkarsa ya giriş yapmamışımdır ya da davet daha gönderilmemiştir.)
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=araclar/grafikler.py sayfasını aç, birinci dosyayı
+     yapıştır, "Commit changes..." düğmesine bas. Mesaj: "Ölçüm grafikleri betiği (yapay zekâ: ADI)".
+     "Commit directly to the main branch" seçili kalsın.
+   - https://github.com/ilaydarslan/binary-led/actions sayfasında en üstteki satır yeşil tik olmalı (sarı nokta "sürüyor"
+     demektir, yaklaşık 5 dakika; beklemeden sonraki adıma geç, daha sonra yeniden bakarım).
+     Kırmızı çarpıysa hatanın metnini sana yapıştırmamı iste, dosyayı düzelt ve
+     https://github.com/ilaydarslan/binary-led/edit/main/araclar/grafikler.py sayfasından yenisini koydur.
+   - Beş PNG: sen üretemediysen o yeşil satıra tıklayınca sayfanın altında "Artifacts" bölümünde "grafikler" adıyla durur,
+     indirip zip'ten çıkarırım. Sonra https://github.com/ilaydarslan/binary-led/upload/main/rapor/grafikler sayfasına
+     beşini sürükletip commit ettir. Mesaj: "Ölçüm grafikleri".
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=rapor/3_ses_modeli.md sayfasında ikinci dosya için
+     aynısını yap. Mesaj: "Rapor: ses modeli (yapay zekâ: ADI)".
+   - https://github.com/ilaydarslan/binary-led/new/main?filename=rapor/5_olcumler.md sayfasında üçüncü dosya için aynısını
+     yap. Mesaj: "Rapor: ölçümler ve yorum (yapay zekâ: ADI)".
+3. En sonda ses modelini ve ölçümleri sade bir dille 12 cümleyle özetle: nasıl duyuyor, ne ölçüldü, ne çıktı, neden öyle
+   çıktı. Konuyu anladığımı görmek için bana 3 soru sor ve yanıtlarımı düzelt. Demoda bu kısmı ben anlatacağım.

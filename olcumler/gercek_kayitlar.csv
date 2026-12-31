@@ -1,0 +1,101 @@
+soylenen,kayit_no,egitimde_kullanildi,dogru_cevap,ilk_duyulan,ilk_cevap,son_duyulan,son_cevap
+sıfır,0,evet,0,sıfırç,0,sıfır,0
+sıfır,1,evet,0,sıfı,0,sıfır,0
+sıfır,2,evet,0,sıfırş,0,sıfır,0
+sıfır,3,hayır,0,sıfır,0,sıfır,0
+bir,0,evet,1,bi,1,bir,1
+bir,1,evet,1,biç,?,bir,1
+bir,2,evet,1,bez,101,bir,1
+bir,3,hayır,1,biz,?,bir,1
+iki,0,evet,10,çi,?,iki,10
+iki,1,evet,10,tı,?,iki,10
+iki,2,evet,10,ikşin,?,iki,10
+iki,3,hayır,10,etin,?,iki,10
+üç,0,evet,11,üç,11,üç,11
+üç,1,evet,11,üç,11,üç,11
+üç,2,evet,11,üç,11,üç,11
+üç,3,hayır,11,üç,11,üç,11
+dört,0,evet,100,dör,100,dört,100
+dört,1,evet,100,do,?,dört,100
+dört,2,evet,100,dört,100,dört,100
+dört,3,hayır,100,dar,?,dört,100
+beş,0,evet,101,beş,101,beş,101
+beş,1,evet,101,bes,101,beş,101
+beş,2,evet,101,beş,101,beş,101
+beş,3,hayır,101,beş,101,beş,101
+altı,0,evet,110,alttu,110,altı,110
+altı,1,evet,110,alun,?,altı,110
+altı,2,evet,110,altn,110,altı,110
+altı,3,hayır,110,altton,10000,altı,110
+yedi,0,evet,111,yed,111,yedi,111
+yedi,1,evet,111,yeki,10,yedi,111
+yedi,2,evet,111,zyege,?,yedi,111
+yedi,3,hayır,111,yep,?,yedi,111
+sekiz,0,evet,1000,setiz,1000,sekiz,1000
+sekiz,1,evet,1000,seki,1000,sekiz,1000
+sekiz,2,evet,1000,seki,1000,sekiz,1000
+sekiz,3,hayır,1000,sekiz,1000,sekiz,1000
+dokuz,0,evet,1001,ılkuş,?,dokuz,1001
+dokuz,1,evet,1001,dkuz,1001,dokuz,1001
+dokuz,2,evet,1001,dıokuş,?,dokuz,1001
+dokuz,3,hayır,1001,lkuz,1001,dokuz,1001
+on,0,evet,1010,on,1010,on,1010
+on,1,evet,1010,on,1010,on,1010
+on,2,evet,1010,on,1010,on,1010
+on,3,hayır,1010,on,1010,on,1010
+on bir,0,evet,1011,onbiç,1111,onbir,1011
+on bir,1,evet,1011,onbeş,1111,onbir,1011
+on bir,2,evet,1011,onbz,1101,onbir,1011
+on bir,3,hayır,1011,onbeiş,1111,onbir,1011
+on iki,0,evet,1100,nabiki,10,oniki,1100
+on iki,1,evet,1100,onbiti,1011,oniki,1100
+on iki,2,evet,1100,onbikn,1100,oniki,1100
+on iki,3,hayır,1100,oneçn,1101,oniki,1100
+on üç,0,evet,1101,onüç,1101,onüç,1101
+on üç,1,evet,1101,ondüç,1101,onüç,1101
+on üç,2,evet,1101,onüç,1101,onüç,1101
+on üç,3,hayır,1101,onüç,1101,onüç,1101
+on dört,0,evet,1110,ondört,1110,ondört,1110
+on dört,1,evet,1110,ondö,1110,ondört,1110
+on dört,2,evet,1110,ondört,1110,ondört,1110
+on dört,3,hayır,1110,ondör,1110,ondört,1110
+on beş,0,evet,1111,onbeş,1111,onbeş,1111
+on beş,1,evet,1111,onbeş,1111,onbeş,1111
+on beş,2,evet,1111,onbeş,1111,onbeş,1111
+on beş,3,hayır,1111,onbeş,1111,onbeş,1111
+yirmi,0,evet,10100,yermi,10100,yirmi,10100
+yirmi,1,evet,10100,yirme,10100,yirmi,10100
+yirmi bir,0,evet,10101,jiermbez,?,yirmibir,10101
+yirmi beş,0,evet,11001,yirmabe,10100,yirmibeş,11001
+otuz,0,evet,11110,ontuz,11110,otuz,11110
+otuz,1,evet,11110,okuz,?,otuz,11110
+otuz,2,evet,11110,otuz,11110,otuz,11110
+otuz beş,0,evet,100011,otuzbeş,100011,otuzbeş,100011
+kırk,0,evet,101000,kık,101000,kırk,101000
+kırk,1,evet,101000,k,?,kırk,101000
+kırk beş,0,evet,101101,kıkbeş,101101,kırkbeş,101101
+elli,0,evet,110010,elne,?,eli,110010
+elli,1,evet,110010,elnen,?,eli,110010
+altmış,0,evet,111100,altmış,111100,altmış,111100
+altmış,1,evet,111100,altmış,111100,altmış,111100
+yetmiş,0,evet,1000110,sektmiş,1000,yetmiş,1000110
+yetmiş,1,evet,1000110,setmiş,1000110,yetmiş,1000110
+yetmiş bir,0,evet,1000111,zetışbiz,?,yetmişbir,1000111
+seksen,0,evet,1010000,sıksın,1010000,seksen,1010000
+seksen,1,evet,1010000,seksan,1010000,seksen,1010000
+seksen yedi,0,evet,1010111,sıkseki,?,seksenyedi,1010111
+doksan,0,evet,1011010,dokton,1011010,doksan,1011010
+doksan,1,evet,1011010,koksan,1011010,doksan,1011010
+doksan yedi,0,evet,1100001,doksanedö,1100001,doksanyedi,1100001
+altın,0,evet,?,altn,110,altın,?
+bitir,0,evet,?,tü,?,bitir,?
+bitir,1,evet,?,itıç,?,bitir,?
+evet,0,evet,?,elaç,?,evet,?
+hayır,0,evet,?,kaç,?,hayır,?
+ikiz,0,evet,?,ikiz,?,ikiz,?
+ikiz,1,evet,?,işiyz,?,ikiz,?
+merhaba,0,evet,?,veşbı,?,merhaba,?
+ona,0,evet,?,one,?,ona,?
+sekme,0,evet,?,sıtne,?,sekme,?
+tamam,0,evet,?,şam,?,tamam,?
+yedek,0,evet,?,yedkatç,110111,yedek,?

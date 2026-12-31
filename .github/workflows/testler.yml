@@ -1,0 +1,55 @@
+# Her commit'te kendiliğinden çalışır: testler, dil modelinin doğruluğu ve rapor grafikleri. Sonuç "Actions" sekmesinde.
+name: testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    name: Dil modeli ve kart kodu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install numpy
+      - name: Eğitim verisi testleri
+        if: hashFiles('testler/test_veri.py') != ''
+        run: python testler/test_veri.py
+      - name: Eğitim kodunun türevleri doğru mu?
+        run: python testler/test_turev.py
+      - name: Eğitim verisini baştan üret
+        run: python egitim/veri.py
+      - name: Kart kodu (C++) ile Python aynı cevabı veriyor mu?
+        run: python testler/test_esitlik.py
+      - name: Dil modelinin doğruluğu
+        run: |
+          python egitim/dil_dene.py | tee sonuc.txt
+          { echo '```'; cat sonuc.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  grafikler:
+    name: Rapor grafikleri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        if: hashFiles('araclar/grafikler.py') != ''
+        with:
+          python-version: "3.13"
+      - name: Grafikleri çiz
+        if: hashFiles('araclar/grafikler.py') != ''
+        run: |
+          pip install matplotlib
+          python araclar/grafikler.py
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('araclar/grafikler.py') != ''
+        with:
+          name: grafikler
+          path: rapor/grafikler/
