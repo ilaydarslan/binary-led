@@ -66,6 +66,7 @@ gürültüsü rastgele değiştirilir):
 |---|---|
 | 161 yazı | 158 doğru; hepsinde bilgisayardaki modelle aynı cevap |
 | USB'den yollanan kayıtta 32 sayı (sessiz oda) | 32 doğru; hepsinde bilgisayarla aynı cevap |
+| Mikrofona canlı söylenen 20 sayı (sessiz oda, kayıtları eğitime katılan kişi) | 20 doğru |
 
 ## Nasıl çalışıyor
 

@@ -30,11 +30,11 @@ def main():
     k = kart.Kart()
     print(f"Kart {k.kapi} kapısında. Bir sayı yazıp Enter'a basın (çıkmak için boş bırakın).")
     threading.Thread(target=dinle, args=(k,), daemon=True).start()
-    while True:
-        yazi = input()
-        if not yazi.strip():
-            break
-        k.yaz(yazi)
+    try:
+        while yazi := input().strip():
+            k.yaz(yazi)
+    except (KeyboardInterrupt, EOFError):
+        pass
 
 
 if __name__ == "__main__":
