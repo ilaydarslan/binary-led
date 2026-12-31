@@ -9,6 +9,7 @@ class I2sMikrofon : public ISesKaynagi {
  public:
   I2sMikrofon(int sck, int sd) : sck_(sck), sd_(sd) {}
   bool basla();
+  void kapat() { i2s_.end(); }  // saat vuruşu durur, mikrofon uykuya geçer
   int oku(int16_t *ornek, int adet) override;
 
  private:

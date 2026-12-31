@@ -24,11 +24,15 @@ SUZGECLER = [mel_suzgeci(b) for b in np.linspace(0.86, 1.16, 13)]
 
 
 def kirp(s):
-    """Baştaki ve sondaki sessizliği atar: en sessiz anların 3 katını aşmayan yerler sessizliktir."""
+    """Baştaki ve sondaki sessizliği atar: en sessiz anların 3 katını aşmayan yerler sessizliktir.
+    Arada 0,4 saniyeden uzun sessizlik varsa en güçlü parça alınır (gerisi fare sesi ya da nefestir)."""
     n = len(s) // 160
     guc = np.sqrt((s[:n * 160].reshape(n, 160) ** 2).mean(1))
     dolu = np.flatnonzero(guc > max(0.03 * guc.max(), 3 * np.percentile(guc, 10)))
-    return s[max(0, dolu[0] - 2) * 160:(dolu[-1] + 4) * 160] if len(dolu) else s
+    if not len(dolu):
+        return s
+    parca = max(np.split(dolu, np.flatnonzero(np.diff(dolu) > 40) + 1), key=lambda p: (guc[p] ** 2).sum())
+    return s[max(0, parca[0] - 2) * 160:(parca[-1] + 4) * 160]
 
 
 def kayitlari_oku(konusmacilar=None, klasor=KOK / "veri" / "ses", sec=lambda n: True):
@@ -78,7 +82,9 @@ def tini(s, r):
 
 
 def cesitlendir(s, r, kalabalik, snr, insan=False):
-    """Bir kaydı rastgele değiştirip log-mel spektrogramını döndürür. insan: gerçek kayıt, daha az değiştir."""
+    """Bir kaydı rastgele değiştirip log-mel spektrogramını döndürür.
+    insan: gerçek kayıt; yarısı kişinin kendi sesine yakın kalır, yarısı başka bir insana dönüştürülür."""
+    insan = insan and r.random() < 0.5
     yay = 0.05 if insan else 0.11
     kat = np.clip(np.exp(r.normal(0, yay)), 0.76, 1.3)
     s = np.interp(np.arange(0, len(s) - 1, kat), np.arange(len(s)), s)

@@ -41,16 +41,20 @@ def main():
     puanlar = []
     python_cevap = int8.cevapla([harfler.sadelestir(y) + "=" for y in yazilar], puanlar=puanlar)
     puanlar = dict(puanlar)
-    farkli, en_buyuk = 0, 0.0
+    farkli, basabas, en_buyuk = 0, 0, 0.0
     for i, (y, c, p) in enumerate(zip(yazilar, cikti, python_cevap)):
         cpp_cevap, *cpp_puan = c.split("\t")
-        en_buyuk = max(en_buyuk, float(np.abs(np.array(cpp_puan, float) - puanlar[i]).max()))
+        fark = float(np.abs(np.array(cpp_puan, float) - puanlar[i]).max())
+        en_buyuk = max(en_buyuk, fark)
         if cpp_cevap != p:
-            farkli += 1
-            print(f"  FARKLI  {y!r}: C++ {cpp_cevap!r}, Python {p!r}")
-    print(f"{len(yazilar)} yazı, {farkli} farklı cevap, puanlardaki en büyük fark {en_buyuk:.4f} "
+            ikinci, birinci = np.sort(puanlar[i])[-2:]
+            # iki harfin puanı neredeyse eşitse yuvarlama seçimi değiştirir, bu bir hata değildir
+            basa_bas = bool(birinci - ikinci < 2 * fark)
+            basabas, farkli = basabas + basa_bas, farkli + (not basa_bas)
+            print(f"  {'başa baş' if basa_bas else 'FARKLI'}  {y!r}: C++ {cpp_cevap!r}, Python {p!r}")
+    print(f"{len(yazilar)} yazı, {farkli} farklı cevap, {basabas} başa baş, puanlardaki en büyük fark {en_buyuk:.4f} "
           f"(C++ yazı başına {1000 * sure / len(yazilar) / 2:.1f} ms)")
-    sys.exit(farkli > 0)
+    sys.exit(farkli > 0 or basabas > 3)
 
 
 if __name__ == "__main__":

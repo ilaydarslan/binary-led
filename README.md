@@ -14,17 +14,15 @@ klavye (USB) ─────────────► "on iki" ──►
 
 ## Durum
 
-29 Aralık 2026 itibarıyla:
+31 Aralık 2026 itibarıyla:
 
 | Parça | Durum |
 |---|---|
 | Dil modeli ve ses modeli | eğitildi, bilgisayarda sınandı |
 | Kart programı, yazıyla | gerçek Pico 2'de denendi |
-| Kart programı, sesle | gerçek Pico 2'de denendi, ama ses mikrofondan değil USB'den yollandı |
+| Kart programı, sesle | gerçek Pico 2 ve INMP441 mikrofonla, canlı insan sesiyle denendi (gruptan bir kişi) |
+| 4 LED'li devre (0-15) | takıldı, denendi |
 | Arm ve RISC-V çekirdeklerini aynı anda kullanma | gerçek Pico 2'de denendi |
-| LED'ler | **takılıp denenmedi**; pinlerin doğru değere geçtiği karttan okundu |
-| INMP441 mikrofon | **takılıp denenmedi**; kartın mikrofon hattını doğru hızda okuduğu ölçüldü |
-| İnsan sesi | **denenmedi**; ses modeli yalnızca bilgisayar sesleriyle eğitildi |
 | 7 LED'li kurulum (0-99) | derlendi, kartta denenmedi |
 
 ## Sonuçlar
@@ -35,22 +33,32 @@ klavye (USB) ─────────────► "on iki" ──►
 |---|---|
 | Düzgün yazım ve rakamla, 0-99 | 200/200 |
 | Elle yazılmış 145 sınama: yanlış yazımlar, komutlar, hikâyeler | 142/145 |
-| Eğitimde hiç geçmeyen sözcüklerle kurulmuş cümleler | %96,2 |
-| Eğitimde hiç geçmeyen cümle kalıpları | %99,0 |
+| Eğitimde hiç geçmeyen sözcüklerle kurulmuş cümleler | %97,2 |
+| Eğitimde hiç geçmeyen cümle kalıpları | %98,5 |
 | Sayı içermeyen yazılar (`?` demesi gerekenler) | %96,5 |
 
 int8'e çevirmek doğruluğu değiştirmedi: setlerde en çok 0,7 puan fark var.
 
-**Sesten ikiliğe** (`python egitim/ses_dene.py --adet 400`; hızı, perdesi, yankısı ve gürültüsü değiştirilmiş kayıtlar):
+**Sesten ikiliğe, gerçek insan sesiyle** (gruptan bir kişinin INMP441 mikrofonla, sessiz odada alınmış 100 kaydı):
+
+| | 0-15 | Bütün sayılar | Sayı olmayan sözcükler |
+|---|---|---|---|
+| Kayıtlar eğitime katılmadan önce | 41/64 | 56/88 | 10/12 |
+| Kayıtlar eğitime katıldıktan sonra | 64/64 | 88/88 | 12/12 |
+| Bunlardan eğitimde kullanılmayan kayıtlar | 16/16 | | |
+
+İlk satır, modelin hiç duymadığı bir insanda ne beklenebileceğini de gösterir. Bu yüzden kartı kullanacak herkesin
+[sesini kaydetmesi](docs/ADIM_ADIM.md) önerilir.
+
+**Sesten ikiliğe, değiştirilmiş kayıtlarla** (`python egitim/ses_dene.py --adet 400`; hızı, perdesi, yankısı ve
+gürültüsü rastgele değiştirilir):
 
 | Konuşan | Ortam | 0-15 doğru | 0-99 doğru |
 |---|---|---|---|
-| Eğitimde duyduğu 4 bilgisayar sesi | sessiz oda | %91-97 | %91-95 |
-| Aynı sesler | gürültülü | %76-88 | %76-86 |
-| Hiç duymadığı bir bilgisayar sesi (*) | sessiz oda | %80 | %79 |
-
-(*) Dört sesten biri (Mark) eğitimden çıkarılarak, ses modelinin yanlış duyuşlarını henüz öğrenmemiş ilk dil modeliyle
-ölçüldü. Gerçek bir insan sesinde sonucun ne olacağı bilinmiyor; bu yüzden grubun kendi sesiyle eğitmek önerilir.
+| Gruptan bir kişi (eğitimde kullanılmayan kayıtları) | sessiz oda | %98 | %98 |
+| Aynı kişi | gürültülü | %89 | %89 |
+| Dört bilgisayar sesi | sessiz oda | %88-94 | %88-92 |
+| Aynı sesler | gürültülü | %75-87 | %73-83 |
 
 **Gerçek Pico 2'de** (`testler/test_kart.py`, `testler/test_kart_ses.py`):
 
@@ -156,8 +164,9 @@ python testler/test_kart_riscv.py  # gerçek kart, Arm ve RISC-V gerçekten birl
 Testlerin bir kısmı, depoya girmeyen büyük dosyaları ister. Onlar bir kez üretilir: `test_esitlik.py` için
 `python egitim/veri.py`, ses testleri için `python egitim/ses_uret.py` (Windows gerekir).
 
-Kartın kendi komutları (`konus.py` içinde yazılır): `/led` LED'leri sırayla yakar, `/ses` mikrofonun ses düzeyini
-gösterir, `/uret` modele cümle yazdırır, `/cekirdek` Arm ve RISC-V'yi karşılaştırır, `/bilgi` kartın durumunu yazar.
+Kartın kendi komutları (`konus.py` içinde yazılır): `/led` LED'leri sırayla yakar, `/mikrofon` mikrofonu kapatır ya da
+açar, `/ses` ses düzeyini gösterir, `/uret` modele cümle yazdırır, `/cekirdek` Arm ve RISC-V'yi karşılaştırır, `/bilgi`
+kartın durumunu yazar.
 
 Modelleri baştan eğitmek için sırayla:
 
@@ -172,10 +181,11 @@ python egitim/nicemle.py         # int8 -> firmware/binary_led/src/*_agirliklari
 ```
 
 `ses_marksiz.npz`, dört sesten birini (Mark) hiç duymamış modeldir. Dil modeli onun yanlışlarıyla eğitilir; böylece yeni
-bir konuşmacıda çıkacak harf hatalarına alışır.
+bir konuşmacıda çıkacak harf hatalarına alışır. `kayitlar/` klasöründe ses varsa onların yanlış duyuluşları da eklenir.
 
 ## Yapay zekâ ve hazır kod
 
 Kodun tamamı Claude (Anthropic, yapay zekâ) ile yazıldı. Hazır model ya da hazır veri kümesi kullanılmadı.
 Kullanılan hazır yazılımlar: arduino-pico 6.5.0 ve içindeki I2S kütüphanesi, numpy, pyserial. Ses eğitiminde Windows'un
-konuşma sesleri (Tolga, David, Zira, Mark) kullanıldı.
+konuşma sesleri (Tolga, David, Zira, Mark) ve grubun kendi kayıtları kullanıldı. Kayıtlar kişisel veri olduğu için depoda
+yoktur.

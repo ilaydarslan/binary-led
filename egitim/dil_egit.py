@@ -67,7 +67,7 @@ def basari(model, satirlar):
 def main():
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--adim", type=int, default=5000)
+    ap.add_argument("--adim", type=int, default=7000)
     ap.add_argument("--hiz", type=float, default=3e-3)
     ap.add_argument("--is-parcacigi", type=int, default=4)
     ap.add_argument("--sakla", type=int, nargs="*", default=[])

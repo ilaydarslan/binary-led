@@ -35,9 +35,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ses", default=str(nicemle.MODELLER / "ses_modeli.npz"))
     model = nicemle.Int8Ses(SesModeli.yukle(pathlib.Path(ap.parse_args().ses)))
-    insan = "egitim" if any(ses_veri.KAYITLAR.glob("*.wav")) else None
+    ornekler = ses_veri.havuz_uret(32000, ses_veri.SESLER, tohum=500)
+    if any(ses_veri.KAYITLAR.glob("*.wav")):
+        # Grubun kayıtlarında sayı olmayan sözcük az: bilgisayar seslerinin yerine değil, üstüne eklenir.
+        # Yoksa dil modeli duyduğu her sözcüğü sayıya benzetmeye başlıyor.
+        ornekler += ses_veri.havuz_uret(16000, [], "egitim", tohum=501)
     sayac = collections.defaultdict(collections.Counter)
-    for yazi, duyulan in dinle(model, ses_veri.havuz_uret(32000, ses_veri.SESLER, insan, tohum=500)):
+    for yazi, duyulan in dinle(model, ornekler):
         if duyulan:
             sayac[duyulan][ses_veri.cevap(yazi)] += 1
     satirlar = []

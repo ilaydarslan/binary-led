@@ -43,7 +43,7 @@ Evet. Ağırlıklar rastgele sayılarla başladı, hazır model indirilmedi. Eğ
 
 **Eğitim nasıl oluyor?**
 Model bir satırın her harfini tahmin eder. Yanlışsa, her ağırlığın hataya katkısı (türev) hesaplanır ve ağırlık biraz
-düzeltilir. Bu 5.000 kez tekrarlanır. Türevleri hesaplayan kısmı da kendimiz yazdık. (`egitim/turev.py`)
+düzeltilir. Bu 7.000 kez tekrarlanır. Türevleri hesaplayan kısmı da kendimiz yazdık. (`egitim/turev.py`)
 
 **Karta nasıl sığdı?**
 Her ağırlığı 4 baytlık ondalıklı sayı yerine 1 baytlık tam sayı olarak sakladık (int8 nicemleme). 1 MB'lık model 250 KB
@@ -59,8 +59,8 @@ Ses önce "resme" çevrilir: her 10 milisaniyede hangi tondan ne kadar var (spek
 harf ya da "boş" der. Tekrarlar ve boşlar atılınca `o o _ n i i` yazısı `oni` olur. (`egitim/ses_modeli.py`)
 
 **Hangi sesle eğitildi?**
-Bilgisayarın dört konuşma sesiyle. Kayıtlar hız, perde, yankı ve gürültüyle çoğaltıldı. Grubun kendi sesi
-`araclar/ses_kaydet.py` ile eklenince daha iyi tanır.
+Bilgisayarın dört konuşma sesi ve grubun kendi kayıtlarıyla (`araclar/ses_kaydet.py`). Kayıtlar hız, perde, yankı ve
+gürültüyle çoğaltıldı. Kendi sesimiz eklenmeden önce 0-15 arası 64 kaydın 41'ini anlıyordu, eklenince hepsini anladı.
 
 **Konuşmanın bittiğini nasıl anlıyor?**
 Ortamın gürültüsünü sürekli ölçer. Ses bunun belirgin üstüne çıkınca dinlemeye başlar, 0,4 saniye sessizlik olunca bitti

@@ -74,6 +74,16 @@ static const char *kartTuru() {
 }
 
 #if MIKROFON
+static bool mikrofonAcik = false;
+
+// Mikrofonu açar ya da kapatır. Kapalıyken kart hiçbir şey duymaz, yazıyla çalışmaya devam eder.
+static void mikrofonuAyarla(bool acik) {
+  if (mikrofonAcik) mikrofon.kapat();
+  mikrofonAcik = acik && mikrofon.basla();
+  sesliGirdi.kaynakDegistir(mikrofon);  // ortamın gürültüsünü baştan öğrensin
+  mikrofonDurumu = mikrofonAcik ? "açık" : acik ? "BAŞLATILAMADI" : "kapalı";
+}
+
 // Kablo denetimi: 5 saniye boyunca mikrofondan gelen sesin yüksekliğini yazar.
 static void sesDuzeyi() {
   int16_t ornek[SES_ADIM];
@@ -134,6 +144,11 @@ static void komut(const char *k) {
   } else if (!strcmp(k, "/cekirdek")) {
     cekirdekler();
 #if MIKROFON
+  } else if (!strcmp(k, "/mikrofon")) {
+    mikrofonuAyarla(!mikrofonAcik);
+    Serial.printf("mikrofon %s\n", mikrofonDurumu);
+  } else if (!mikrofonAcik && (!strcmp(k, "/ses") || !strncmp(k, "/kayit ", 7))) {
+    Serial.println("mikrofon kapalı, açmak için: /mikrofon");
   } else if (!strcmp(k, "/ses")) {
     sesDuzeyi();
   } else if (!strncmp(k, "/kayit ", 7)) {
@@ -143,7 +158,7 @@ static void komut(const char *k) {
 #endif
   } else {
     Serial.println("komutlar: /led (LED denemesi)  /uret (model cümle yazsın)  /cekirdek (Arm ve RISC-V)  "
-                   "/ses (mikrofon denemesi)  /bilgi");
+                   "/mikrofon (aç ya da kapat)  /ses (mikrofon denemesi)  /bilgi");
   }
 }
 
@@ -153,7 +168,7 @@ void setup() {
   kartIsigi.basla();
   ledler.basla();
 #if MIKROFON
-  mikrofonDurumu = mikrofon.basla() ? "açık" : "BAŞLATILAMADI";
+  mikrofonuAyarla(true);
 #endif
 }
 
